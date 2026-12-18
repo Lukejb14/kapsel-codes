@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) {
+                    js("onUpd(100,'confirm')");
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try {
                         startActivity(confirm);
@@ -134,6 +135,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        cleanUp();
         IntentFilter f = new IntentFilter(ACT);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(installReceiver, f, Context.RECEIVER_NOT_EXPORTED);
@@ -154,6 +156,27 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // Reste abgebrochener Update-Downloads löschen und den Hinweis "Aktualisiert" schließen
+    private void cleanUp() {
+        try {
+            PackageInstaller pi = getPackageManager().getPackageInstaller();
+            for (PackageInstaller.SessionInfo si : pi.getMySessions()) {
+                try {
+                    pi.abandonSession(si.getSessionId());
+                } catch (Exception e) {
+                    // ignorieren
+                }
+            }
+        } catch (Exception e) {
+            // ignorieren
+        }
+        try {
+            ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(ReplacedReceiver.NOTE_ID);
+        } catch (Exception e) {
+            // ignorieren
+        }
     }
 
     @Override
@@ -200,6 +223,15 @@ public class MainActivity extends Activity {
         public void downloadUpdate(final String url, final double size) {
             if (url == null || !url.startsWith("https://github.com/") || updating) return;
             updating = true;
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);
+                    }
+                });
+            }
             new Thread(new Runnable() {
                 @Override
                 public void run() {

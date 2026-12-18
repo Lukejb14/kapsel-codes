@@ -59,9 +59,9 @@ git commit -m "Update"
 git push
 ```
 
-Nach etwa 5 Minuten gibt es ein neues Release. Beim nächsten Öffnen der App erscheint oben **„Neue Version ist da“**. Tippe auf **Jetzt aktualisieren**. Die App lädt das Update im Hintergrund, ein Balken zeigt den Fortschritt, und du kannst die App währenddessen weiter benutzen. Danach fragt Android einmal, ob du die Aktualisierung installieren willst (diese Bestätigung verlangt Android immer). Die neue Version ersetzt die alte, es gibt keine zweite App. Deine Rezepte und die Auswahl bleiben erhalten.
+Nach etwa 5 Minuten gibt es ein neues Release. Beim nächsten Öffnen der App erscheint oben **„Neue Version ist da“**. Tippe auf **Jetzt aktualisieren**. Die App lädt das Update im Hintergrund, ein Balken zeigt den Fortschritt, und du kannst die App währenddessen weiter benutzen. Ist der Download fertig, installiert die App das Update sofort und startet neu. Die neue Version ersetzt die alte, es gibt keine zweite App und keine alte Datei, die liegen bleibt. Deine Rezepte und die Auswahl bleiben erhalten.
 
-Beim ersten Mal fragt Android, ob die App „Pod Deckel“ Apps installieren darf. Erlaube das. Ob die App nach der Installation von selbst neu startet, hängt vom Handy ab. Sonst tippst du auf **Öffnen**.
+Beim **ersten** Update aus der App heraus fragt Android noch zweimal nach: ob „Pod Deckel“ Apps installieren darf, und ob du aktualisieren willst. Beides erlauben. Ab dem zweiten Update läuft es ab Android 12 ohne Nachfrage durch. Startet die App nach der Installation nicht von selbst (manche Handys blockieren das), erscheint die Mitteilung „Pod Deckel ist aktualisiert“. Antippen öffnet die neue Version.
 
 ## 6. Am PC testen
 

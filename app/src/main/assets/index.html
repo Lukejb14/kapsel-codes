@@ -1136,7 +1136,8 @@ window.onUpd=(p,s)=>{
   $("#upd").hidden=false; bar.hidden=false;
   const fill=bar.firstElementChild;
   if(s==="load"){fill.style.width=p+"%";t.textContent="Lade Update … "+p+" %"}
-  else if(s==="install"){fill.style.width="100%";t.textContent="Wird installiert. Bestätige gleich die Android-Abfrage."}
+  else if(s==="install"){fill.style.width="100%";t.textContent="Wird installiert … Die App startet gleich neu."}
+  else if(s==="confirm"){fill.style.width="100%";t.textContent="Bitte die Android-Abfrage mit „Aktualisieren“ bestätigen."}
   else if(s==="done"){t.textContent="Fertig. Die App startet neu."}
   else{bar.hidden=true;t.textContent="Update fehlgeschlagen.";$("#updgo").hidden=false;$("#updgo").textContent="Nochmal versuchen";$("#updx").hidden=false}
 };
