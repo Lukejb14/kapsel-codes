@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    # Reine Text-Änderungen (z. B. README) bauen keine neue App-Version
+    paths-ignore: ['**.md']
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -27,7 +31,7 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
-            echo "::error::Die Secrets SIGNING_KEY und SIGNING_PASSWORD fehlen. Siehe ANLEITUNG.md, Abschnitt Signatur."
+            echo "::error::Die Repository-Secrets SIGNING_KEY und SIGNING_PASSWORD fehlen (Settings, Secrets and variables, Actions)."
             exit 1
           fi
 
@@ -48,8 +52,22 @@ jobs:
           "$BT/apksigner" verify --verbose --print-certs Pod-Deckel.apk
           rm -f "$RUNNER_TEMP/release.jks"
 
+      - name: Herkunftsnachweis (von GitHub signiert)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: Pod-Deckel.apk
+
       - name: Release mit APK anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.${{ github.run_number }}" Pod-Deckel.apk --title "Version 1.${{ github.run_number }}" --notes "Automatisch gebaut aus dem letzten Stand. Die App meldet neue Versionen selbst."
+          SHA=$(sha256sum Pod-Deckel.apk | cut -d' ' -f1)
+          cat > notes.md <<EOF
+          Automatisch gebaut aus Commit ${GITHUB_SHA::7} ([Bau-Lauf](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})). Die App meldet neue Versionen selbst.
+
+          **SHA-256** von \`Pod-Deckel.apk\`:
+          \`$SHA\`
+
+          Herkunft prüfen: \`gh attestation verify Pod-Deckel.apk -R ${{ github.repository }}\`
+          EOF
+          gh release create "v1.${{ github.run_number }}" Pod-Deckel.apk --title "Version 1.${{ github.run_number }}" --notes-file notes.md
