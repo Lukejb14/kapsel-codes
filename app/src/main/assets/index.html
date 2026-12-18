@@ -130,6 +130,21 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .chip[aria-pressed=true]{background:var(--accent);background:var(--grad);color:var(--accent-ink);border-color:transparent;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px -4px var(--glow)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted));flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--muted)) 20%,transparent)}
 .chip[aria-pressed=true] .dot{box-shadow:0 0 0 2px var(--accent-ink)}
+/* Filter: Desktop zeigt alle (umbrechend), Handy einen Knopf neben der Suche, der die Auswahl aufklappt */
+.chips{flex-wrap:wrap;overflow:visible}
+.fbtn{display:none}
+@media (max-width:720px){
+  .fbtn{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:44%;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:600}
+  .fbtn svg{width:18px;height:18px;flex:none}
+  .fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fbtn.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+  .fbtn[aria-expanded=true]{background:var(--grad);color:var(--accent-ink);border-color:transparent}
+  .chips{display:none}
+  .chips.open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px;animation:fdrop .16s ease-out}
+  .chips.open .chip{justify-content:center;padding:8px 6px;min-width:0;white-space:nowrap;border-radius:14px}
+}
+@keyframes fdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.chips.open{animation:none}}
 .listhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 10px}
 .listhead .help{font-variant-numeric:tabular-nums;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -359,6 +374,7 @@ body.lock{overflow:hidden}
     <div class="tools">
       <div class="srow">
         <input id="q" type="search" placeholder="Drink suchen" aria-label="Drink suchen" enterkeyhint="search" autocomplete="off">
+        <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="chips" aria-label="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="flabel">Mix-Set</span></button>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filter"></div>
     </div>
@@ -810,6 +826,10 @@ function updateBadge(){
 const FILTERS=[["mine","Mix-Set",null],["all","Alle Drinks",null],["sel","Gewählt",null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
 function renderChips(){
   $("#chips").innerHTML=FILTERS.map(([k,l,c])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(S.f===k)+'">'+(c?'<i class="dot" style="--c:var('+c+')"></i>':'')+l+(k==="sel"?' ('+[...MX,...DR].filter(i=>S.sel.has(i.key)).length+')':'')+'</button>').join("");
+  const cur=FILTERS.find(f=>f[0]===S.f);
+  $("#flabel").textContent=cur?cur[1]:"Filter";
+  $("#fbtn").classList.toggle("on",S.f!=="mine");
+  $("#fbtn").setAttribute("aria-label","Filter: "+(cur?cur[1]:""));
 }
 const matches=i=>{
   const q=S.q.trim().toLowerCase();
@@ -864,7 +884,11 @@ function gridClicks(e){
 }
 $("#grid").addEventListener("click",gridClicks);
 $("#ogrid").addEventListener("click",gridClicks);
-$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(!b) return; S.f=b.dataset.f; renderGrid()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(!b) return; S.f=b.dataset.f; renderGrid(); setFilterOpen(false)});
+function setFilterOpen(o){$("#chips").classList.toggle("open",o);$("#fbtn").setAttribute("aria-expanded",String(o))}
+const filterOpen=()=>$("#chips").classList.contains("open");
+$("#fbtn").addEventListener("click",()=>setFilterOpen(!filterOpen()));
+document.addEventListener("click",e=>{if(filterOpen()&&!e.target.closest("#chips,#fbtn")) setFilterOpen(false)});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderGrid()});
 $("#all").onclick=()=>{pool().filter(i=>!i.old&&matches(i)).forEach(i=>S.sel.add(i.key));save();updateBadge();renderGrid()};
 $("#none").onclick=()=>{pool().filter(matches).forEach(i=>S.sel.delete(i.key));save();updateBadge();renderGrid()};
@@ -1197,6 +1221,7 @@ $("#png").onclick=()=>{makePngs().catch(()=>{$("#pngs").hidden=false;$("#pngs").
 
 /* ---------- Zurück-Taste der App ---------- */
 window.appBack=()=>{
+  if(filterOpen()){setFilterOpen(false);return true}
   if(!$("#shw").hidden){closeSheet();return true}
   if($("#app").classList.contains("printview")){$("#app").classList.remove("printview");return true}
   if(S.edit){closeEditor();return true}
