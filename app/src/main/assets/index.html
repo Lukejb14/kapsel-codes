@@ -231,6 +231,10 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .lead{color:var(--muted);margin:0 0 16px;max-width:60ch}
 .io{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px 16px;box-shadow:var(--hi)}
 .io[open]{padding-bottom:14px}
+.intro{margin:4px 0 12px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:var(--hi)}
+.intro ol{margin:8px 0 12px;padding-left:20px;display:grid;gap:4px}
+.intro li{color:var(--ink)}
+.intro button{width:100%}
 .io summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-radius:10px}
 .io summary::-webkit-details-marker{display:none}
 .io summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--ease);flex:none;margin-right:4px}
@@ -385,6 +389,15 @@ body.lock{overflow:hidden}
       </div>
       <div class="chips" id="chips" role="group" aria-label="Sorte"></div>
     </div>
+    <div class="intro" id="intro" hidden>
+      <b>So geht's</b>
+      <ol>
+        <li>Drinks antippen, die du drucken willst. Sie bekommen einen Haken.</li>
+        <li>Unten auf <b>Druck</b> wechseln und <b>Als PDF speichern</b> oder drucken.</li>
+        <li>Deckel ausschneiden und auf die Kapsel kleben.</li>
+      </ol>
+      <button type="button" class="primary" id="introok">Verstanden</button>
+    </div>
     <p class="help" id="mineinfo" style="margin-top:2px">2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.</p>
     <div class="listhead">
       <span class="help" id="cnt"></span>
@@ -402,9 +415,9 @@ body.lock{overflow:hidden}
       <div class="grid" id="ogrid"></div>
       <details class="io">
         <summary>Sichern und mit Freunden teilen</summary>
-        <p class="help" style="margin-top:8px">Exportieren erzeugt einen Text zum Verschicken. Auf dem anderen Gerät einfügen und importieren.</p>
+        <p class="help" style="margin-top:8px">„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.</p>
         <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text"></textarea>
-        <div class="btns"><button type="button" id="ioexp">Exportieren</button><button type="button" id="ioimp">Importieren</button></div>
+        <div class="btns"><button type="button" class="primary" id="ioshare">Teilen</button><button type="button" id="ioexp">Kopieren</button><button type="button" id="ioimp">Importieren</button></div>
       </details>
     </div>
 
@@ -1025,10 +1038,28 @@ $("#eddel").onclick=()=>{
   RECIPES=RECIPES.filter(x=>x.id!==E.id);S.sel.delete("c"+E.id);
   saveR();save();updateBadge();closeEditor();toast("Rezept gelöscht");
 };
+const exportText=()=>JSON.stringify({app:"pod-deckel",v:1,recipes:RECIPES});
 $("#ioexp").onclick=()=>{
-  const t=JSON.stringify({app:"pod-deckel",v:1,recipes:RECIPES});
+  const t=exportText();
   const ta=$("#iotext"); ta.value=t; ta.select();
   try{navigator.clipboard.writeText(t).then(()=>toast("Text kopiert")).catch(()=>{})}catch(e){}
+};
+$("#ioshare").onclick=()=>{
+  if(!RECIPES.length){toast("Noch keine eigenen Rezepte zum Teilen.");return}
+  const t=exportText(), n=RECIPES.length;
+  const msg="Pod Deckel: "+n+" Rezept"+(n===1?"":"e")+" zum Importieren\n"+t;
+  if(window.Android&&Android.shareText){Android.shareText(msg);return}
+  if(navigator.share){navigator.share({text:msg}).catch(()=>{});return}
+  $("#ioexp").onclick();
+};
+/* Von anderer App geteilter Text (z. B. aus WhatsApp) landet hier */
+window.appImport=t=>{
+  const s=String(t||""), i=s.indexOf("{"), j=s.lastIndexOf("}");
+  if(i<0||j<i){toast("Der geteilte Text enthält keine Rezepte.");return}
+  show("own"); if(S.edit) closeEditor();
+  const io=$(".io"); io.open=true; $("#iotext").value=s.slice(i,j+1);
+  setTimeout(()=>io.scrollIntoView({behavior:"smooth",block:"center"}),50);
+  toast("Rezepte empfangen. Tippe auf Importieren.");
 };
 $("#ioimp").onclick=()=>{
   try{
@@ -1280,6 +1311,9 @@ async function checkUpdate(){
 })();
 buildEditor();
 renderGrid(); renderOwn(); updateBadge(); show("drinks");
+/* Kurze Einführung, nur beim ersten Start */
+if(!lsGet("poddeckel-intro")) $("#intro").hidden=false;
+$("#introok").onclick=()=>{$("#intro").hidden=true;lsSet("poddeckel-intro","1")};
 if(APP) checkUpdate();
 </script>
 

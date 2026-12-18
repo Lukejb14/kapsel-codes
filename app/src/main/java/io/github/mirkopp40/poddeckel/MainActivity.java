@@ -153,7 +153,14 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageReady = true;
+                deliverShare();
+            }
         });
+        handleShareIntent(getIntent());
         // Ab Android 15 zeichnet die App bis unter Status- und Navigationsleiste.
         // Abstand halten, damit nichts verdeckt wird; die Tastatur schiebt den Inhalt hoch.
         web.setBackgroundColor(android.graphics.Color.TRANSPARENT);
@@ -175,6 +182,32 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
+    }
+
+    // Text, der aus einer anderen App (z. B. WhatsApp) an "Pod Deckel" geteilt wurde
+    private String pendingShare;
+    private boolean pageReady = false;
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShareIntent(intent);
+    }
+
+    private void handleShareIntent(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        String t = i.getStringExtra(Intent.EXTRA_TEXT);
+        if (t == null || t.isEmpty()) return;
+        pendingShare = t;
+        deliverShare();
+    }
+
+    private void deliverShare() {
+        if (!pageReady || pendingShare == null || web == null) return;
+        String code = "window.appImport&&window.appImport(" + org.json.JSONObject.quote(pendingShare) + ")";
+        pendingShare = null;
+        web.evaluateJavascript(code, null);
     }
 
     private void handleBack() {
@@ -285,6 +318,24 @@ public class MainActivity extends Activity {
                     doUpdate(url, (long) size);
                 }
             }).start();
+        }
+
+        @JavascriptInterface
+        public void shareText(final String text) {
+            if (text == null) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    try {
+                        startActivity(Intent.createChooser(send, "Rezepte teilen"));
+                    } catch (Exception e) {
+                        toast("Teilen nicht möglich.");
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
