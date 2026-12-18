@@ -11,10 +11,18 @@ Einmal einrichten, danach reichen drei Befehle für jedes Update.
 
 ## 2. Ordner hochladen (PowerShell)
 
-Ersetze `DEINNAME` durch deinen GitHub-Namen.
+Zuerst die neue Bau-Anleitung an ihren Platz legen. Ich darf in den versteckten Ordner `.github` nicht schreiben, darum liegt sie als `build-NEU.yml` im Hauptordner:
 
 ```powershell
 cd $HOME\Downloads\Bartesian-Deckel-App
+Move-Item -Force build-NEU.yml .github\workflows\build.yml
+```
+
+Dann hochladen:
+
+Ersetze `DEINNAME` durch deinen GitHub-Namen.
+
+```powershell
 git init -b main
 git add .
 git commit -m "Erste Version"
@@ -51,7 +59,9 @@ git commit -m "Update"
 git push
 ```
 
-Nach etwa 5 Minuten gibt es ein neues Release. Beim nächsten Öffnen der App erscheint oben das Feld **„Neue Version ist da“**. Auf **Herunterladen** tippen, die Datei öffnen, installieren. Deine Rezepte und die Auswahl bleiben erhalten, weil die App dieselbe Signatur behält.
+Nach etwa 5 Minuten gibt es ein neues Release. Beim nächsten Öffnen der App erscheint oben **„Neue Version ist da“**. Tippe auf **Jetzt aktualisieren**. Die App lädt das Update im Hintergrund, ein Balken zeigt den Fortschritt, und du kannst die App währenddessen weiter benutzen. Danach fragt Android einmal, ob du die Aktualisierung installieren willst (diese Bestätigung verlangt Android immer). Die neue Version ersetzt die alte, es gibt keine zweite App. Deine Rezepte und die Auswahl bleiben erhalten.
+
+Beim ersten Mal fragt Android, ob die App „Pod Deckel“ Apps installieren darf. Erlaube das. Ob die App nach der Installation von selbst neu startet, hängt vom Handy ab. Sonst tippst du auf **Öffnen**.
 
 ## 6. Am PC testen
 

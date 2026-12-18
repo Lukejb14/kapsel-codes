@@ -1,6 +1,15 @@
 package de.bartesian.pods;
 
 import android.app.Activity;
+import java.net.URL;
+import java.net.HttpURLConnection;
+import java.io.InputStream;
+import android.os.Build;
+import android.content.pm.PackageInstaller;
+import android.content.IntentFilter;
+import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -30,11 +39,107 @@ import java.io.OutputStream;
 
 public class MainActivity extends Activity {
 
+    private static final String ACT = "de.bartesian.pods.INSTALL_STATUS";
     private WebView web;
+    private volatile boolean updating = false;
+
+    private final BroadcastReceiver installReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1);
+            if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                if (confirm != null) {
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try {
+                        startActivity(confirm);
+                    } catch (Exception e) {
+                        updating = false;
+                        js("onUpd(0,'error')");
+                    }
+                }
+            } else if (st == PackageInstaller.STATUS_SUCCESS) {
+                js("onUpd(100,'done')");
+            } else {
+                updating = false;
+                js("onUpd(0,'error')");
+            }
+        }
+    };
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript("window.onUpd&&" + code, null);
+            }
+        });
+    }
+
+    private void doUpdate(String url, long size) {
+        PackageInstaller pi = getPackageManager().getPackageInstaller();
+        PackageInstaller.Session session = null;
+        try {
+            HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(30000);
+            con.setInstanceFollowRedirects(true);
+            long total = con.getContentLengthLong();
+            if (total <= 0) total = size;
+            PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            if (Build.VERSION.SDK_INT >= 31) {
+                p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            }
+            if (total > 0) p.setSize(total);
+            int id = pi.createSession(p);
+            session = pi.openSession(id);
+            InputStream in = con.getInputStream();
+            OutputStream out = session.openWrite("update", 0, total > 0 ? total : -1);
+            byte[] buf = new byte[65536];
+            long done = 0;
+            int n, last = -1;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                done += n;
+                if (total > 0) {
+                    int pct = (int) (done * 100 / total);
+                    if (pct != last) {
+                        last = pct;
+                        js("onUpd(" + pct + ",'load')");
+                    }
+                }
+            }
+            session.fsync(out);
+            out.close();
+            in.close();
+            js("onUpd(100,'install')");
+            Intent si = new Intent(ACT).setPackage(getPackageName());
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            PendingIntent pend = PendingIntent.getBroadcast(this, id, si, fl);
+            session.commit(pend.getIntentSender());
+            session.close();
+        } catch (Exception e) {
+            if (session != null) {
+                try {
+                    session.abandon();
+                } catch (Exception x) {
+                    // ignorieren
+                }
+            }
+            updating = false;
+            js("onUpd(0,'error')");
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        IntentFilter f = new IntentFilter(ACT);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(installReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(installReceiver, f);
+        }
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -49,6 +154,16 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            unregisterReceiver(installReceiver);
+        } catch (Exception e) {
+            // ignorieren
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -79,6 +194,18 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "";
             }
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate(final String url, final double size) {
+            if (url == null || !url.startsWith("https://github.com/") || updating) return;
+            updating = true;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    doUpdate(url, (long) size);
+                }
+            }).start();
         }
 
         @JavascriptInterface

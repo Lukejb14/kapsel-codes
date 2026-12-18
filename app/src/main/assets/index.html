@@ -7,7 +7,7 @@
 @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 :root{color-scheme:light dark}[hidden]{display:none!important}body{margin:0;font:14px system-ui}</style></head><body>
-<title>Bartesian Barcodes</title>
+<title>Pod Deckel</title>
 <meta name="claude:search" content="Werkzeug für Besitzer einer Bartesian-Cocktailmaschine. Man wählt Drinks aus einer Liste mit allen bekannten Pods oder legt eigene Rezepte mit Glas, Spirituosen und Wasser an, und druckt ausschneidbare Deckel mit Barcode, Drinkname und Glasart in Originalgröße als PDF. Helles und dunkles Layout. Auch: Pod-Aufkleber, Kapsel-Ersatz, Barcode-Generator, eigene Cocktails.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -15,6 +15,7 @@
 :root{
   --bg:#edf1ef; --surface:#fbfcfb; --ink:#14201e; --muted:#566b65; --line:#d0dbd7;
   --accent:#0f6d66; --accent-ink:#ffffff; --soft:#dfece9; --brass:#a85f14; --danger:#b3361f;
+  --grad:linear-gradient(135deg,#14a89a,#0d6a73); --hero:linear-gradient(135deg,#12a093 0%,#0a5560 100%); --hero-ink:#0c5d63; --glow:rgba(20,168,154,.22);
   --sp-gin:#4f93a3; --sp-rum:#b9783f; --sp-vodka:#7c879b; --sp-tequila:#7d9a3f; --sp-whiskey:#9b4f2b; --sp-mix:#7c6aa8;
   --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
   --text:"Inter","Segoe UI",system-ui,sans-serif;
@@ -25,14 +26,16 @@
   :root:not([data-theme="light"]){
     --bg:#0d1312; --surface:#152120; --ink:#e6efec; --muted:#90a7a1; --line:#263733;
     --accent:#4cc7ba; --accent-ink:#04201d; --soft:#1c2d2a; --brass:#e3a65b; --danger:#ff8a73; color-scheme:dark;
+    --grad:linear-gradient(135deg,#5fd8cb,#34a3ae); --hero:linear-gradient(135deg,#15655f 0%,#0b2f38 100%); --hero-ink:#0b3a40; --glow:rgba(76,199,186,.16);
   }
 }
 :root[data-theme="dark"]{
   --bg:#0d1312; --surface:#152120; --ink:#e6efec; --muted:#90a7a1; --line:#263733;
   --accent:#4cc7ba; --accent-ink:#04201d; --soft:#1c2d2a; --brass:#e3a65b; --danger:#ff8a73; color-scheme:dark;
+  --grad:linear-gradient(135deg,#5fd8cb,#34a3ae); --hero:linear-gradient(135deg,#15655f 0%,#0b2f38 100%); --hero-ink:#0b3a40; --glow:rgba(76,199,186,.16);
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--text);-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 420px at 85% -80px,var(--glow),transparent 70%),var(--bg);color:var(--ink);font:15px/1.45 var(--text);-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
 .wrap{max-width:1120px;margin:0 auto;padding-block:8px calc(var(--tab) + env(safe-area-inset-bottom,0px) + 28px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.01em}
@@ -42,7 +45,7 @@ p{margin:0}
 button{font:600 14px var(--text);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:42px}
 button:hover{border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary{background:var(--accent);background:var(--grad);color:var(--accent-ink);border-color:transparent;box-shadow:0 4px 14px var(--glow)}
 button.quiet{background:transparent;border-color:transparent;color:var(--muted);padding:8px 10px;min-height:36px}
 button.danger{color:var(--danger);border-color:var(--danger)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -55,24 +58,29 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .gl2 .o{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .gl2 .l{fill:var(--c,var(--accent));opacity:.9}
 .gl2 .i{fill:rgba(255,255,255,.35);stroke:none}
+.gl2 .s{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:1.5;stroke-linecap:round}
 
 /* Kopf */
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px 12px}
+.top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;margin:6px 0 12px;border-radius:22px;background:var(--hero);color:#fff;box-shadow:0 10px 30px var(--glow)}
+.top::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand svg{width:52px;height:43px;flex:none;color:var(--accent)}
-.upd{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--accent);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px;font-weight:600}
-.upd span{flex:1;min-width:0}
-.brand h1{font-size:20px;line-height:1.1}
-.brand p{font-size:13px;color:var(--muted)}
-.dnav{display:none;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
-.dnav button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:10px}
-.dnav button[aria-current=page]{background:var(--accent);color:var(--accent-ink)}
+.brand svg{width:58px;height:48px;flex:none;color:#fff;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.upd{background:var(--soft);border:1px solid var(--accent);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px;font-weight:600}
+.updrow{display:flex;align-items:center;gap:10px}
+.updrow span{flex:1;min-width:0}
+.updbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 6px 4px 0}
+.updbar i{display:block;height:100%;width:0;background:var(--grad);border-radius:4px;transition:width .2s}
+.brand h1{font-size:24px;line-height:1.05}
+.brand p{font-size:13px;color:rgba(255,255,255,.82);margin-top:2px}
+.dnav{display:none;gap:4px;background:rgba(255,255,255,.16);border-radius:14px;padding:4px;position:relative;z-index:1}
+.dnav button{border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:10px}
+.dnav button[aria-current=page]{background:#fff;color:var(--hero-ink)}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brass);color:#fff;font:600 12px var(--mono);margin-left:6px;vertical-align:1px}
 .badge[hidden]{display:none}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px 0;min-height:52px;border-radius:12px}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabbar button[aria-current=page]{color:var(--accent);background:var(--soft)}
+.tabbar button[aria-current=page]{color:var(--accent-ink);background:var(--grad);box-shadow:0 4px 12px var(--glow)}
 .tabbar .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
 
 /* Drinks */
@@ -103,6 +111,27 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .empty b{display:block;color:var(--ink);font:600 16px var(--display);margin-bottom:6px}
 .empty button{margin-top:14px}
 
+/* Karten fürs Mix-Set */
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcard{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.mcard:active{transform:scale(.985)}
+.mcard.on{border-color:var(--accent);box-shadow:0 8px 22px var(--glow)}
+.mart{display:grid;place-items:center;height:108px;border:0;border-radius:0;padding:0;background:linear-gradient(160deg,var(--c),var(--c));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 42%,transparent),color-mix(in srgb,var(--c) 8%,transparent));color:var(--ink);min-height:0}
+.mart .gl2{width:72px;height:72px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.18))}
+.mname{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border:0;border-radius:0;background:transparent;padding:10px 12px 12px;font-weight:400;min-height:0}
+.mname b{font:700 15px/1.15 var(--display)}
+.mname small{font-size:12px;color:var(--muted)}
+.mname .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:600 11px var(--text);padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.t1{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.tag.t2{border-color:var(--brass);color:var(--brass)}
+.mcard .tick2{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;padding:0;min-height:0;background:rgba(255,255,255,.75);border:1.5px solid rgba(0,0,0,.12);display:grid;place-items:center}
+.mcard .tick2::after{content:"";width:12px;height:7px;border-left:2.5px solid transparent;border-bottom:2.5px solid transparent;transform:translateY(-1px) rotate(-45deg)}
+.mcard.on .tick2{background:var(--accent);background:var(--grad);border-color:transparent}
+.mcard.on .tick2::after{border-color:var(--accent-ink)}
+@media (min-width:640px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 /* Detailblatt */
 .shw{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,12,11,.58)}
 .sheet{position:relative;width:min(560px,100%);max-height:92dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
@@ -110,6 +139,9 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .paper{background:#fff;border-radius:12px;padding:12px;box-shadow:inset 0 0 0 1px var(--line)}
 .paper svg{display:block;width:100%;height:auto}
 .sheet h2{padding-right:44px}
+.shhead{display:flex;gap:14px;align-items:center}
+.shart{flex:none;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:var(--soft);background:color-mix(in srgb,var(--c,var(--accent)) 24%,transparent)}
+.shart .gl2{width:50px;height:50px}
 .rows{display:grid;gap:10px}
 .m{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .m .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -232,7 +264,7 @@ body.lock{overflow:hidden}
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 79 65" aria-hidden="true" id="logo"></svg>
-      <div><h1>Bartesian Barcodes</h1><p>Deckel in Originalgröße drucken</p></div>
+      <div><h1>Pod Deckel</h1><p>Für das 20er Mix-Set</p></div>
     </div>
     <nav class="dnav" aria-label="Bereiche">
       <button type="button" data-tab="drinks">Drinks</button>
@@ -241,7 +273,7 @@ body.lock{overflow:hidden}
     </nav>
   </header>
 
-  <div class="upd" id="upd" hidden><span id="updtxt"></span><button type="button" class="primary" id="updgo">Herunterladen</button><button type="button" class="quiet" id="updx" aria-label="Schließen">✕</button></div>
+  <div class="upd" id="upd" hidden><div class="updrow"><span id="updtxt"></span><button type="button" class="primary" id="updgo">Jetzt aktualisieren</button><button type="button" class="quiet" id="updx" aria-label="Schließen">✕</button></div><div class="updbar" id="updbar" hidden><i></i></div></div>
 
   <div class="pvbar">
     <button type="button" id="back">← Zurück</button>
@@ -252,28 +284,28 @@ body.lock{overflow:hidden}
   <section class="view" id="v-drinks" aria-label="Drinks">
     <div class="tools">
       <div class="srow">
-        <input id="q" type="search" placeholder="Drink, Spirituose oder Glas suchen" aria-label="Drink suchen" enterkeyhint="search" autocomplete="off">
+        <input id="q" type="search" placeholder="Drink suchen" aria-label="Drink suchen" enterkeyhint="search" autocomplete="off">
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filter"></div>
     </div>
-    <p class="help" id="mineinfo" style="margin-top:4px">Diese Drinks passen zu deinem Mixer-Set. Je Drink 2 Fläschchen derselben Sorte ins Glas, dann startet die Maschine mit dem Barcode den Alkohol und das Wasser. „Genau“ heißt gleicher Drink wie bei Bartesian, „ähnlich“ ist das nächste Vorbild.</p>
+    <p class="help" id="mineinfo" style="margin-top:2px">2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.</p>
     <div class="listhead">
       <span class="help" id="cnt"></span>
       <div><button type="button" class="quiet" id="all">Alle wählen</button><button type="button" class="quiet" id="none">Keine</button></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="help" style="margin-top:18px;max-width:70ch">Rum Breeze und Jalapeño Lime Shrub gibt es auch als ältere Version mit Drink-ID 0. Sie werden bei „Alle wählen“ nicht mitgenommen. Die ID ändert nichts am Ablauf der Maschine.</p>
+    <p class="help" style="margin-top:18px;max-width:70ch">Zwei ältere Versionen (ID 0) sind bei „Alle wählen“ nicht dabei.</p>
   </section>
 
   <!-- Eigene -->
   <section class="view" id="v-own" aria-label="Eigene Rezepte" hidden>
     <div id="own-list">
       <div class="vhead"><h2>Eigene Rezepte</h2><button type="button" class="primary" id="new">+ Neues Rezept</button></div>
-      <p class="lead">Stelle Glas, Spirituosen und Wasser selbst ein. Die App berechnet den Barcode dazu. Sirup und Mixer gibst du vorher selbst ins Glas. Die Maschine liefert nur Alkohol und Wasser.</p>
+      <p class="lead">Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch. Mixer und Sirup kommen vorher ins Glas.</p>
       <div class="grid" id="ogrid"></div>
       <details class="io">
         <summary>Sichern und mit Freunden teilen</summary>
-        <p class="help" style="margin-top:8px">„Exportieren“ erzeugt einen Text mit allen eigenen Rezepten. Den kannst du verschicken. Auf dem anderen Gerät fügst du ihn hier ein und tippst auf „Importieren“.</p>
+        <p class="help" style="margin-top:8px">Exportieren erzeugt einen Text zum Verschicken. Auf dem anderen Gerät einfügen und importieren.</p>
         <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text"></textarea>
         <div class="btns"><button type="button" id="ioexp">Exportieren</button><button type="button" id="ioimp">Importieren</button></div>
       </details>
@@ -293,14 +325,14 @@ body.lock{overflow:hidden}
           <div class="fld">
             <span class="lbl">Spirituosen und Menge</span>
             <div class="sprows" id="edsp"></div>
-            <p class="help">Gin und Rum teilen sich eine Leitung der Maschine, darum geht nur eins von beiden. Bei vier Spirituosen gilt eine gemeinsame Menge.</p>
+            <p class="help">Gin und Rum teilen eine Leitung, darum nur eins. Bei vier Spirituosen gilt eine Menge für alle.</p>
             <p class="warn" id="edwarn" hidden></p>
           </div>
           <div class="fld">
             <span class="lbl">Wasser</span>
             <div class="waterrow"><span class="n">Wasser</span><input type="range" id="edwater" min="0" max="31" step="1" aria-label="Wasser Stufe"><output id="edwout"></output></div>
           </div>
-          <label class="fld"><span class="lbl">Vorher ins Glas (optional)</span><input type="text" id="ednote" maxlength="50" placeholder="z. B. 2 cl Zuckersirup, Limettensaft" autocomplete="off"><span class="help">Steht klein unter dem Glas auf dem Deckel. Die Maschine liest es nicht.</span></label>
+          <label class="fld"><span class="lbl">Vorher ins Glas (optional)</span><input type="text" id="ednote" maxlength="50" placeholder="z. B. 2 cl Zuckersirup, Limettensaft" autocomplete="off"><span class="help">Steht klein unter dem Glas. Die Maschine liest es nicht.</span></label>
           <label class="fld"><span class="lbl">Werte von einem Drink übernehmen</span><select id="edtpl"></select></label>
           <div class="edbar">
             <button type="button" class="danger" id="eddel" hidden>Löschen</button>
@@ -330,7 +362,7 @@ body.lock{overflow:hidden}
           <label class="sw2">Schnittlinie mitdrucken<input id="cuts" type="checkbox"></label>
           <label class="sw2">Testbogen für die Balkenbreite<input id="test" type="checkbox"></label>
           <div class="fld" id="testbox" hidden>
-            <p class="help">Druckt den ersten gewählten Drink acht Mal mit leicht verschiedener Balkenbreite. Probiere die Deckel an der Maschine aus und stelle die beste Breite hier ein.</p>
+            <p class="help">Druckt den ersten Drink 8 Mal mit anderer Balkenbreite. Beste Breite danach hier einstellen.</p>
             <label class="lbl" for="unit">Balkenbreite (eine Einheit)</label>
             <select id="unit"></select>
           </div>
@@ -340,7 +372,7 @@ body.lock{overflow:hidden}
           <button type="button" id="prt" hidden>Direkt drucken</button>
           <button type="button" id="png">Als Bilder zum Speichern (A4)</button>
           <button type="button" id="pv">Druckansicht öffnen</button>
-          <p class="help">Beim Drucken immer „Tatsächliche Größe“ oder 100 % wählen, nie „An Seite anpassen“. Sonst stimmen Kasten und Balken nicht. Das PDF ist am genauesten.</p>
+          <p class="help">Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.</p>
         </div>
       </div>
     </div>
@@ -359,7 +391,7 @@ body.lock{overflow:hidden}
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shname">
     <button type="button" class="x" id="shx" aria-label="Schließen">✕</button>
     <div class="paper" id="shlid"></div>
-    <div><h2 id="shname"></h2><p class="help" id="shsub" style="margin-top:4px"></p></div>
+    <div class="shhead"><div class="shart" id="shart"></div><div><h2 id="shname"></h2><p class="help" id="shsub" style="margin-top:4px"></p></div></div>
     <div class="rows" id="shrows"></div>
     <div class="codeline"><span>Code</span><span id="shcode"></span></div>
     <div class="btns">
@@ -549,9 +581,9 @@ const polyD=ps=>ps.map(p=>"M"+p.map(q=>q[0].toFixed(3)+" "+q[1].toFixed(3)).join
 const iconSvg=kind=>'<svg class="gl ic" viewBox="0 0 10 10" aria-hidden="true"><path d="'+polyD(ICONS[kind])+'"/></svg>';
 /* Bunte Glas-Grafiken für die Oberfläche: Umriss in Textfarbe, Flüssigkeit in der Farbe der Spirituose (--c) */
 const ART={
-  Lowball:'<path class="l" d="M8.4 19H31.6L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/><rect class="i" x="13" y="15.5" width="8" height="8" rx="2" transform="rotate(-12 17 19.5)"/><rect class="i" x="21" y="20" width="7" height="7" rx="2" transform="rotate(10 24.5 23.5)"/><path class="o" d="M6.5 11.5H33.5L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/>',
-  Highball:'<path class="l" d="M12.4 13H27.6L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><rect class="i" x="15.5" y="17" width="7" height="7" rx="2" transform="rotate(-8 19 20.5)"/><rect class="i" x="19" y="25" width="6.5" height="6.5" rx="2" transform="rotate(12 22 28)"/><path class="o" d="M11 4.5H29L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><path class="o" d="M23 10L27.5 1.5"/>',
-  Shaker:'<path class="l" d="M13.6 17H26.4L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="o" d="M17 3.2H23L24.2 7.6H15.8Z"/><path class="o" d="M13.2 7.6H26.8L28 12H12Z"/><path class="o" d="M12.4 12H27.6L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="o" d="M13.2 17H26.8"/>'
+  Lowball:'<path class="l" d="M8.4 19H31.6L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/><path class="s" d="M12 22.5L12.9 31"/><rect class="i" x="13" y="15.5" width="8" height="8" rx="2" transform="rotate(-12 17 19.5)"/><rect class="i" x="21" y="20" width="7" height="7" rx="2" transform="rotate(10 24.5 23.5)"/><path class="o" d="M6.5 11.5H33.5L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/>',
+  Highball:'<path class="l" d="M12.4 13H27.6L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><path class="s" d="M15.6 18L16.3 31.5"/><rect class="i" x="15.5" y="17" width="7" height="7" rx="2" transform="rotate(-8 19 20.5)"/><rect class="i" x="19" y="25" width="6.5" height="6.5" rx="2" transform="rotate(12 22 28)"/><path class="o" d="M11 4.5H29L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><path class="o" d="M23 10L27.5 1.5"/>',
+  Shaker:'<path class="l" d="M13.6 17H26.4L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="s" d="M16 20L16.7 32"/><path class="o" d="M17 3.2H23L24.2 7.6H15.8Z"/><path class="o" d="M13.2 7.6H26.8L28 12H12Z"/><path class="o" d="M12.4 12H27.6L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="o" d="M13.2 17H26.8"/>'
 };
 const glassArt=kind=>'<svg class="gl2" viewBox="0 0 40 40" aria-hidden="true">'+ART[kind]+'</svg>';
 
@@ -648,7 +680,8 @@ const DR=DRINKS.map(mkDrink).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 const COSMO="d364962861";
 /* Mixer-Set: Sorte, Bartesian-Vorbild, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
 const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Snagria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
-const MX=MIXMAP.map(([n,b,t],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:t===2?d.code%4194304:d.code,glass:d.glass,note:"2 Fläschchen vorher ins Glas",custom:false,sp:d.sp,mix:true,base:b,kind:t}});
+const MIXCOL=["#e8913a","#a8d63c","#f2b134","#7fcf4a","#ff8a4c","#f3dfa0","#2bb5e8","#5fcf86","#c3de48","#b3263e","#e03a6e","#ead36a","#d9a05b","#ff7a9a"];
+const MX=MIXMAP.map(([n,b,t],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:t===2?d.code%4194304:d.code,glass:d.glass,note:"2 Fläschchen vorher ins Glas",custom:false,sp:d.sp,mix:true,base:b,kind:t,color:MIXCOL[i]}});
 const kindTxt=t=>t===1?"genau":t===0?"ähnlich":"Vorlage";
 let RECIPES=[];
 const mkCustom=r=>({key:"c"+r.id,name:r.name||"Eigener Drink",code:encode(r),glass:GLASS[r.glass],note:r.note||"",custom:true,sp:spText(r),r});
@@ -700,7 +733,7 @@ function updateBadge(){
 }
 
 /* ---------- Drinks ---------- */
-const FILTERS=[["mine","Meine Sorten",null],["all","Alle Drinks",null],["sel","Gewählt",null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
+const FILTERS=[["mine","Mix-Set",null],["all","Alle Drinks",null],["sel","Gewählt",null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
 function renderChips(){
   $("#chips").innerHTML=FILTERS.map(([k,l,c])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(S.f===k)+'">'+(c?'<i class="dot" style="--c:var('+c+')"></i>':'')+l+(k==="sel"?' ('+[...MX,...DR].filter(i=>S.sel.has(i.key)).length+')':'')+'</button>').join("");
 }
@@ -712,6 +745,13 @@ const matches=i=>{
   if(S.f==="Mix") return i.sp.includes("+");
   return i.sp===S.f;
 };
+function mcardHtml(i){
+  const on=S.sel.has(i.key);
+  return '<article class="mcard'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:'+i.color+'">'+
+    '<button type="button" class="mart" data-open aria-label="'+esc(i.name)+' Details">'+glassArt(i.glass)+'</button>'+
+    '<button type="button" class="tick2" data-tick aria-pressed="'+on+'" aria-label="'+esc(i.name)+' zum Druck '+(on?'entfernen':'hinzufügen')+'"></button>'+
+    '<button type="button" class="mname" data-open><b>'+esc(i.name)+'</b><small>'+i.glass+' · '+esc(i.sp)+'</small><span class="tags"><span class="tag t'+i.kind+'">'+kindTxt(i.kind)+'</span></span></button></article>';
+}
 function cardHtml(i){
   const on=S.sel.has(i.key), c=i.custom?"--accent":colOf(i.sp.split(" ")[0]==="Gin"||i.sp.includes("+")?i.sp:i.sp.split(" ")[0]);
   return '<article class="card'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:var('+c+')">'+
@@ -723,8 +763,9 @@ function renderGrid(){
   renderChips();
   const P=pool(), list=P.filter(matches);
   const mi=$("#mineinfo"); mi.hidden=S.f!=="mine";
-  $("#grid").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty"><b>Nichts gefunden</b>Passe die Suche oder den Filter an.</div>';
-  $("#cnt").textContent=list.length===P.length?P.length+(S.f==="mine"?" Sorten aus deinem Set":" Drinks"):list.length+" von "+P.length;
+  $("#grid").className=S.f==="mine"?"mgrid":"grid";
+  $("#grid").innerHTML=list.length?list.map(S.f==="mine"?mcardHtml:cardHtml).join(""):'<div class="empty"><b>Nichts gefunden</b>Suche oder Filter ändern.</div>';
+  $("#cnt").textContent=list.length===P.length?P.length+(S.f==="mine"?" Drinks im Set":" Drinks"):list.length+" von "+P.length;
 }
 function toggle(key,force){
   const on=force===undefined?!S.sel.has(key):force;
@@ -743,7 +784,7 @@ function refreshCards(key){
   });
 }
 function gridClicks(e){
-  const card=e.target.closest(".card"); if(!card) return;
+  const card=e.target.closest(".card,.mcard"); if(!card) return;
   const k=card.dataset.k;
   if(e.target.closest("[data-tick]")) onTick(k); else if(e.target.closest("[data-open]")) openSheet(k);
 }
@@ -762,6 +803,7 @@ function fillSheet(){
   const it=byKey(S.sheet); if(!it){closeSheet();return}
   $("#shlid").innerHTML=lidSvg(it,S.unit,true);
   $("#shname").textContent=it.name;
+  const sa=$("#shart"); sa.style.setProperty("--c",it.color||("var("+colOf(it.sp.split(" ")[0])+")")); sa.innerHTML=glassArt(it.glass);
   $("#shsub").textContent=it.glass+" · "+(it.custom?"eigenes Rezept":it.sp)+(it.old?" · ältere Version (Drink-ID 0)":"")+(it.mix?" · Vorbild: "+it.base+" ("+kindTxt(it.kind)+")":"");
   const k=decode(it.code); let h="";
   k.spirits.forEach(s=>{h+=meterRow(s.name,s.amt+1,8,SPCOL[s.name],"Stufe "+s.amt)});
@@ -788,7 +830,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#shw").hidden) 
 function renderOwn(){
   const g=$("#ogrid");
   g.innerHTML=RECIPES.length?RECIPES.map(r=>cardHtml(mkCustom(r))).join(""):
-    '<div class="empty"><b>Noch keine eigenen Rezepte</b>Lege Glas, Spirituosen und Wasser fest. Der Barcode entsteht automatisch.<br><button type="button" class="primary" id="new2">+ Erstes Rezept anlegen</button></div>';
+    '<div class="empty"><b>Noch keine eigenen Rezepte</b>Hier landen deine Mischungen.<br><button type="button" class="primary" id="new2">+ Erstes Rezept anlegen</button></div>';
   const b=$("#new2"); if(b) b.onclick=()=>openEditor();
 }
 $("#new").onclick=()=>openEditor();
@@ -910,7 +952,7 @@ function renderPrint(){
     pg.forEach((c,i)=>{const s=slot(i);html+='<div class="cell" style="--x:'+s.x+';--y:'+s.y+'">'+lidSvg(c.it,c.u,S.cuts)+(c.label?'<div class="tl">'+esc(c.label)+'</div>':'')+'</div>'});
     html+='</div>';
   });
-  $("#pages").innerHTML=html||'<div class="empty"><b>Noch nichts gewählt</b>Tippe bei den Drinks oder bei deinen eigenen Rezepten auf das Glas, um einen Deckel zum Druck hinzuzufügen.<br><button type="button" class="primary" id="togo">Zu den Drinks</button></div>';
+  $("#pages").innerHTML=html||'<div class="empty"><b>Noch nichts gewählt</b>Wähle Drinks zum Drucken aus.<br><button type="button" class="primary" id="togo">Zu den Drinks</button></div>';
   const tg=$("#togo"); if(tg) tg.onclick=()=>show("drinks");
   $("#info").textContent=S.test?"Testbogen: Balkenbreite von 0,16 bis 0,23 mm":"Barcode "+de(68*S.unit)+" × "+BAR_H+" mm im Kasten "+BOX.w+" × "+BOX.h+" mm";
   $("#testbox").hidden=!S.test;
@@ -1089,10 +1131,19 @@ window.appBack=()=>{
 };
 
 /* ---------- Updates über GitHub (nur in der App) ---------- */
+window.onUpd=(p,s)=>{
+  const bar=$("#updbar"), t=$("#updtxt");
+  $("#upd").hidden=false; bar.hidden=false;
+  const fill=bar.firstElementChild;
+  if(s==="load"){fill.style.width=p+"%";t.textContent="Lade Update … "+p+" %"}
+  else if(s==="install"){fill.style.width="100%";t.textContent="Wird installiert. Bestätige gleich die Android-Abfrage."}
+  else if(s==="done"){t.textContent="Fertig. Die App startet neu."}
+  else{bar.hidden=true;t.textContent="Update fehlgeschlagen.";$("#updgo").hidden=false;$("#updgo").textContent="Nochmal versuchen";$("#updx").hidden=false}
+};
 async function checkUpdate(){
   try{
     const ver=Android.version(), repo=Android.repo(), cur=parseInt(String(ver).split(".").pop(),10);
-    $(".brand p").textContent="Deckel in Originalgröße drucken · Version "+ver;
+    $(".brand p").textContent="Für das 20er Mix-Set · Version "+ver;
     if(!repo||!cur) return;
     const r=await fetch("https://api.github.com/repos/"+repo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok) return;
@@ -1100,7 +1151,11 @@ async function checkUpdate(){
     const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||""));
     if(!(n>cur)||!a||!/^https:\/\/github\.com\//.test(a.browser_download_url||"")) return;
     $("#updtxt").textContent="Neue Version "+String(j.tag_name).replace(/^v/,"")+" ist da.";
-    $("#updgo").onclick=()=>Android.openUrl(a.browser_download_url);
+    $("#updgo").onclick=()=>{
+      $("#updgo").hidden=true; $("#updx").hidden=true;
+      onUpd(0,"load");
+      try{Android.downloadUpdate(a.browser_download_url,a.size||0)}catch(e){Android.openUrl(a.browser_download_url)}
+    };
     $("#updx").onclick=()=>{$("#upd").hidden=true};
     $("#upd").hidden=false;
   }catch(e){}
@@ -1108,7 +1163,7 @@ async function checkUpdate(){
 /* ---------- Start ---------- */
 (()=>{
   const code=364962861, bx=BOX.cx-BOX.w/2+BOX.line/2, by=BOX.cy-BOX.h/2+BOX.line/2;
-  $("#logo").innerHTML='<path d="'+LID_D+'" fill="currentColor"/><rect x="'+bx+'" y="'+by+'" width="'+(BOX.w-BOX.line)+'" height="'+(BOX.h-BOX.line)+'" rx="1" fill="none" stroke="var(--surface)" stroke-width="1.6"/><path d="'+barPath(code,UNIT0)+'" fill="var(--surface)"/><path d="'+polyD(iconPolys("Shaker",39.9,50.4,7.5))+'" fill="var(--surface)"/>';
+  $("#logo").innerHTML='<path d="'+LID_D+'" fill="currentColor"/><rect x="'+bx+'" y="'+by+'" width="'+(BOX.w-BOX.line)+'" height="'+(BOX.h-BOX.line)+'" rx="1" fill="none" stroke="var(--hero-ink)" stroke-width="1.6"/><path d="'+barPath(code,UNIT0)+'" fill="var(--hero-ink)"/><path d="'+polyD(iconPolys("Shaker",39.9,50.4,7.5))+'" fill="#e0902b"/>';
 })();
 buildEditor();
 renderGrid(); renderOwn(); updateBadge(); show("drinks");
