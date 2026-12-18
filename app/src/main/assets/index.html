@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>@font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:light dark}[hidden]{display:none!important}body{margin:0;font:14px system-ui}</style></head><body>
+<title>Bartesian Barcodes</title>
+<meta name="claude:search" content="Werkzeug für Besitzer einer Bartesian-Cocktailmaschine. Man wählt Drinks aus einer Liste mit allen bekannten Pods oder legt eigene Rezepte mit Glas, Spirituosen und Wasser an, und druckt ausschneidbare Deckel mit Barcode, Drinkname und Glasart in Originalgröße als PDF. Helles und dunkles Layout. Auch: Pod-Aufkleber, Kapsel-Ersatz, Barcode-Generator, eigene Cocktails.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: drei Reiter (Drinks, Eigene, Druck). Handy: Reiterleiste unten, Detailblatt von unten. Desktop: Reiter oben, Detailblatt als Fenster. */
+:root{
+  --bg:#edf1ef; --surface:#fbfcfb; --ink:#14201e; --muted:#566b65; --line:#d0dbd7;
+  --accent:#0f6d66; --accent-ink:#ffffff; --soft:#dfece9; --brass:#a85f14; --danger:#b3361f;
+  --sp-gin:#4f93a3; --sp-rum:#b9783f; --sp-vodka:#7c879b; --sp-tequila:#7d9a3f; --sp-whiskey:#9b4f2b; --sp-mix:#7c6aa8;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --text:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tab:64px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1312; --surface:#152120; --ink:#e6efec; --muted:#90a7a1; --line:#263733;
+    --accent:#4cc7ba; --accent-ink:#04201d; --soft:#1c2d2a; --brass:#e3a65b; --danger:#ff8a73; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1312; --surface:#152120; --ink:#e6efec; --muted:#90a7a1; --line:#263733;
+  --accent:#4cc7ba; --accent-ink:#04201d; --soft:#1c2d2a; --brass:#e3a65b; --danger:#ff8a73; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--text);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:1120px;margin:0 auto;padding-block:8px calc(var(--tab) + env(safe-area-inset-bottom,0px) + 28px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.15}
+h3{font-size:15px}
+p{margin:0}
+button{font:600 14px var(--text);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:42px}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.quiet{background:transparent;border-color:transparent;color:var(--muted);padding:8px 10px;min-height:36px}
+button.danger{color:var(--danger);border-color:var(--danger)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=search],select,textarea{font:500 15px var(--text);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:42px}
+textarea{font:400 12px/1.4 var(--mono);min-height:90px}
+.help{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+svg.gl{width:100%;height:100%;display:block;fill:currentColor}
+svg.gl2{width:100%;height:100%;display:block;overflow:visible}
+.gl2 .o{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.gl2 .l{fill:var(--c,var(--accent));opacity:.9}
+.gl2 .i{fill:rgba(255,255,255,.35);stroke:none}
+
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px 12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{width:52px;height:43px;flex:none;color:var(--accent)}
+.upd{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--accent);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px;font-weight:600}
+.upd span{flex:1;min-width:0}
+.brand h1{font-size:20px;line-height:1.1}
+.brand p{font-size:13px;color:var(--muted)}
+.dnav{display:none;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.dnav button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:10px}
+.dnav button[aria-current=page]{background:var(--accent);color:var(--accent-ink)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brass);color:#fff;font:600 12px var(--mono);margin-left:6px;vertical-align:1px}
+.badge[hidden]{display:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px 0;min-height:52px;border-radius:12px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page]{color:var(--accent);background:var(--soft)}
+.tabbar .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+
+/* Drinks */
+.tools{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:6px 10px;margin-inline:-4px;padding-inline:4px}
+.srow{display:flex;gap:8px}
+.srow input{flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 14px;min-height:36px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.chip[aria-pressed=true] .dot{box-shadow:0 0 0 2px var(--accent-ink)}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 10px}
+.listhead .help{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.on{border-color:var(--accent);background:var(--soft)}
+.tile{position:relative;width:62px;min-height:64px;border:0;border-radius:0;background:var(--soft);background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent);color:var(--ink);padding:10px 12px;display:grid;place-items:center}
+.tile .gl2{width:34px;height:34px}
+.tile .ck{position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface)}
+.card.on .tile .ck{background:var(--accent);border-color:var(--accent)}
+.card.on .tile .ck::after{content:"";position:absolute;left:3.5px;top:3px;width:7px;height:4px;border-left:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink);transform:rotate(-45deg)}
+.open{display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;border:0;border-radius:0;background:transparent;padding:8px 10px 8px 2px;min-width:0;font-weight:400}
+.open b{font:600 14px/1.2 var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.open small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0}
+.open small{align-items:flex-start}.open small .dot{margin-top:4px}.open small span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+.empty b{display:block;color:var(--ink);font:600 16px var(--display);margin-bottom:6px}
+.empty button{margin-top:14px}
+
+/* Detailblatt */
+.shw{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,12,11,.58)}
+.sheet{position:relative;width:min(560px,100%);max-height:92dvh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sheet .x{position:absolute;right:10px;top:10px;width:40px;padding:0;border-radius:50%}
+.paper{background:#fff;border-radius:12px;padding:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.paper svg{display:block;width:100%;height:auto}
+.sheet h2{padding-right:44px}
+.rows{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.m .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.m .bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:4px}
+.m b{font:500 13px var(--mono);font-variant-numeric:tabular-nums;min-width:3.4em;text-align:right}
+.codeline{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.codeline span:last-child{font-family:var(--mono);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{flex:1 1 150px}
+
+/* Eigene Rezepte */
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 6px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:60ch}
+.io{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.io summary{cursor:pointer;font-weight:600}
+.io .btns{margin-top:10px}
+.io textarea{margin-top:10px}
+.edhead{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.edgrid{display:grid;gap:16px}
+.edprev{display:flex;flex-direction:column;gap:12px}
+.edform{display:flex;flex-direction:column;gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:13px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-weight:500}
+.seg .gl2{width:38px;height:38px}
+.seg button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);font-weight:600}
+.sprows{display:grid;gap:8px}
+.sprow,.waterrow{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 6px}
+.sprow button{justify-content:flex-start;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 8px;min-height:40px}
+.sprow button .sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sprow button .sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.sprow button[aria-pressed=true] .sw{background:var(--c)}
+.sprow button[aria-pressed=true] .sw::after{transform:translateX(14px)}
+.waterrow{padding-left:14px;grid-template-columns:104px minmax(0,1fr) 28px;--c:#3f8fc0}
+.waterrow span.n{font-weight:600}
+.sprow output,.waterrow output{font:500 14px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--c,var(--accent));height:28px;margin:0}
+input[type=range]:disabled{opacity:.35}
+.warn{font-size:13px;color:var(--brass)}
+.edbar{position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 8px);z-index:10;display:flex;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12);margin-top:6px}
+.edbar button{flex:1}
+
+/* Druck */
+.psum{display:flex;align-items:baseline;gap:12px;margin:8px 0 12px}
+.psum .n{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums}
+.psum span{color:var(--muted)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pchips button{display:inline-flex;gap:8px;align-items:center;padding:5px 8px 5px 12px;min-height:34px;font-weight:500;font-size:13px;border-radius:999px;max-width:100%}
+.pchips button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchips button i{font-style:normal;color:var(--muted);font-size:16px;line-height:1}
+.pset{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:14px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:42px;padding:0;font-size:20px}
+.step input{width:64px;text-align:center;padding:8px 4px;font-family:var(--mono)}
+.sw2{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.sw2 input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;margin:0;flex:none;transition:background .15s}
+.sw2 input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.sw2 input:checked{background:var(--accent)}
+.sw2 input:checked::after{transform:translateX(18px)}
+.sw2 input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.actions{display:grid;gap:8px;margin-top:14px}
+.actions button{padding:13px 14px}
+.prevhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin:30px 0 12px}
+.prevhead p{color:var(--muted);font-size:14px}
+.pages{--k:.8;overflow-x:auto;padding-bottom:8px}
+.page{position:relative;width:calc(210mm*var(--k));height:calc(297mm*var(--k));background:#fff;border:1px solid var(--line);margin:0 auto 18px;flex:none}
+.cell{position:absolute;left:calc(var(--x)*1mm*var(--k));top:calc(var(--y)*1mm*var(--k));width:calc(79mm*var(--k));height:calc(65mm*var(--k))}
+.cell svg{display:block;width:100%;height:100%}
+.tl{position:absolute;left:0;right:0;top:calc(66mm*var(--k));text-align:center;font:500 calc(2.3mm*var(--k)) Inter,Arial,sans-serif;color:#333;white-space:nowrap}
+.pngs{margin-top:24px}
+.pngs figure{margin:14px 0 0}
+.pngs img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pngs figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.pvbar{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:12px}
+.pvbar span{color:var(--muted);font-size:14px}
+.printview .top,.printview .tabbar,.printview .nopv{display:none!important}
+.printview .pvbar{display:flex}
+.printview .pages{--k:1}
+.printview .prevhead{display:none}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+body.lock{overflow:hidden}
+
+@media (max-width:600px){ .pages{--k:.45} }
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:900px){
+  .tabbar{display:none}
+  .dnav{display:flex}
+  :root{--tab:0px}
+  .wrap{padding-bottom:60px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .shw{align-items:center}
+  .sheet{border-radius:22px;padding-bottom:20px}
+  .edgrid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .edprev{position:sticky;top:16px;order:2}
+  .edform{order:1}
+  .edbar{position:static;box-shadow:none;border:0;padding:0;background:transparent}
+  .toast{bottom:28px}
+  .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+  .pgrid>.pcol{order:2;position:sticky;top:12px}
+  .pgrid>.pmain{order:1}
+  .pages{--k:.8}
+}
+@media print{
+  @page{size:A4;margin:0}
+  .top,.tabbar,.shw,.toast,.nopv,.prevhead,.pngs,.pvbar,.view:not(#v-print){display:none!important}
+  body{background:#fff}
+  body::before{display:none}
+  .wrap{padding:0;max-width:none}
+  .pages{--k:1;overflow:visible;padding:0}
+  .page{border:0;margin:0;break-after:page}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 79 65" aria-hidden="true" id="logo"></svg>
+      <div><h1>Bartesian Barcodes</h1><p>Deckel in Originalgröße drucken</p></div>
+    </div>
+    <nav class="dnav" aria-label="Bereiche">
+      <button type="button" data-tab="drinks">Drinks</button>
+      <button type="button" data-tab="own">Eigene</button>
+      <button type="button" data-tab="print">Druck<span class="badge" data-badge hidden></span></button>
+    </nav>
+  </header>
+
+  <div class="upd" id="upd" hidden><span id="updtxt"></span><button type="button" class="primary" id="updgo">Herunterladen</button><button type="button" class="quiet" id="updx" aria-label="Schließen">✕</button></div>
+
+  <div class="pvbar">
+    <button type="button" id="back">← Zurück</button>
+    <span>Drucken mit Strg+P (Mac: ⌘P), Papier A4, Skalierung 100 %, ohne Ränder anpassen.</span>
+  </div>
+
+  <!-- Drinks -->
+  <section class="view" id="v-drinks" aria-label="Drinks">
+    <div class="tools">
+      <div class="srow">
+        <input id="q" type="search" placeholder="Drink, Spirituose oder Glas suchen" aria-label="Drink suchen" enterkeyhint="search" autocomplete="off">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+    </div>
+    <p class="help" id="mineinfo" style="margin-top:4px">Diese Drinks passen zu deinem Mixer-Set. Je Drink 2 Fläschchen derselben Sorte ins Glas, dann startet die Maschine mit dem Barcode den Alkohol und das Wasser. „Genau“ heißt gleicher Drink wie bei Bartesian, „ähnlich“ ist das nächste Vorbild.</p>
+    <div class="listhead">
+      <span class="help" id="cnt"></span>
+      <div><button type="button" class="quiet" id="all">Alle wählen</button><button type="button" class="quiet" id="none">Keine</button></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="help" style="margin-top:18px;max-width:70ch">Rum Breeze und Jalapeño Lime Shrub gibt es auch als ältere Version mit Drink-ID 0. Sie werden bei „Alle wählen“ nicht mitgenommen. Die ID ändert nichts am Ablauf der Maschine.</p>
+  </section>
+
+  <!-- Eigene -->
+  <section class="view" id="v-own" aria-label="Eigene Rezepte" hidden>
+    <div id="own-list">
+      <div class="vhead"><h2>Eigene Rezepte</h2><button type="button" class="primary" id="new">+ Neues Rezept</button></div>
+      <p class="lead">Stelle Glas, Spirituosen und Wasser selbst ein. Die App berechnet den Barcode dazu. Sirup und Mixer gibst du vorher selbst ins Glas. Die Maschine liefert nur Alkohol und Wasser.</p>
+      <div class="grid" id="ogrid"></div>
+      <details class="io">
+        <summary>Sichern und mit Freunden teilen</summary>
+        <p class="help" style="margin-top:8px">„Exportieren“ erzeugt einen Text mit allen eigenen Rezepten. Den kannst du verschicken. Auf dem anderen Gerät fügst du ihn hier ein und tippst auf „Importieren“.</p>
+        <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text"></textarea>
+        <div class="btns"><button type="button" id="ioexp">Exportieren</button><button type="button" id="ioimp">Importieren</button></div>
+      </details>
+    </div>
+
+    <div id="own-edit" hidden>
+      <div class="edhead"><button type="button" id="edback">← Zurück</button><h2 id="edtitle">Neues Rezept</h2></div>
+      <div class="edgrid">
+        <div class="edprev">
+          <div class="paper" id="edprev"></div>
+          <div class="codeline"><span>Code</span><span id="edcode"></span></div>
+          <div class="codeline"><span>Barcode</span><span id="edbc"></span></div>
+        </div>
+        <div class="edform">
+          <label class="fld"><span class="lbl">Name</span><input type="text" id="edname" maxlength="28" placeholder="z. B. Mein Sunset" autocomplete="off"></label>
+          <div class="fld"><span class="lbl">Glas</span><div class="seg" id="edglass" role="group" aria-label="Glas"></div></div>
+          <div class="fld">
+            <span class="lbl">Spirituosen und Menge</span>
+            <div class="sprows" id="edsp"></div>
+            <p class="help">Gin und Rum teilen sich eine Leitung der Maschine, darum geht nur eins von beiden. Bei vier Spirituosen gilt eine gemeinsame Menge.</p>
+            <p class="warn" id="edwarn" hidden></p>
+          </div>
+          <div class="fld">
+            <span class="lbl">Wasser</span>
+            <div class="waterrow"><span class="n">Wasser</span><input type="range" id="edwater" min="0" max="31" step="1" aria-label="Wasser Stufe"><output id="edwout"></output></div>
+          </div>
+          <label class="fld"><span class="lbl">Vorher ins Glas (optional)</span><input type="text" id="ednote" maxlength="50" placeholder="z. B. 2 cl Zuckersirup, Limettensaft" autocomplete="off"><span class="help">Steht klein unter dem Glas auf dem Deckel. Die Maschine liest es nicht.</span></label>
+          <label class="fld"><span class="lbl">Werte von einem Drink übernehmen</span><select id="edtpl"></select></label>
+          <div class="edbar">
+            <button type="button" class="danger" id="eddel" hidden>Löschen</button>
+            <button type="button" class="primary" id="edsave">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Druck -->
+  <section class="view" id="v-print" aria-label="Druck" hidden>
+    <div class="pgrid">
+      <div class="pmain">
+        <div class="nopv">
+          <div class="psum"><div class="n" id="sumn">0</div><span id="sumtxt"></span></div>
+          <div class="pchips" id="pchips"></div>
+        </div>
+        <div class="pages" id="pages"></div>
+      </div>
+      <div class="pcol nopv">
+        <div class="pset">
+          <div class="fld">
+            <span class="lbl">Kopien je Drink</span>
+            <div class="step"><button type="button" id="cm" aria-label="Weniger">−</button><input id="copies" inputmode="numeric" aria-label="Kopien je Drink"><button type="button" id="cp" aria-label="Mehr">+</button></div>
+          </div>
+          <label class="sw2">Schnittlinie mitdrucken<input id="cuts" type="checkbox"></label>
+          <label class="sw2">Testbogen für die Balkenbreite<input id="test" type="checkbox"></label>
+          <div class="fld" id="testbox" hidden>
+            <p class="help">Druckt den ersten gewählten Drink acht Mal mit leicht verschiedener Balkenbreite. Probiere die Deckel an der Maschine aus und stelle die beste Breite hier ein.</p>
+            <label class="lbl" for="unit">Balkenbreite (eine Einheit)</label>
+            <select id="unit"></select>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="pdf" hidden>Als PDF speichern</button>
+          <button type="button" id="prt" hidden>Direkt drucken</button>
+          <button type="button" id="png">Als Bilder zum Speichern (A4)</button>
+          <button type="button" id="pv">Druckansicht öffnen</button>
+          <p class="help">Beim Drucken immer „Tatsächliche Größe“ oder 100 % wählen, nie „An Seite anpassen“. Sonst stimmen Kasten und Balken nicht. Das PDF ist am genauesten.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pngs nopv" id="pngs" hidden></div>
+    <div class="prevhead nopv"><h2>Vorschau der Bögen</h2><p id="info"></p></div>
+  </section>
+
+  <nav class="tabbar" aria-label="Bereiche">
+    <button type="button" data-tab="drinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13l-1.6 15.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M6.4 11h11.2"/></svg>Drinks</button>
+    <button type="button" data-tab="own"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/></svg>Eigene</button>
+    <button type="button" data-tab="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5v-7h14v7h-2"/><path d="M7 14h10v6H7z"/></svg>Druck<span class="badge" data-badge hidden></span></button>
+  </nav>
+</div>
+
+<div class="shw" id="shw" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shname">
+    <button type="button" class="x" id="shx" aria-label="Schließen">✕</button>
+    <div class="paper" id="shlid"></div>
+    <div><h2 id="shname"></h2><p class="help" id="shsub" style="margin-top:4px"></p></div>
+    <div class="rows" id="shrows"></div>
+    <div class="codeline"><span>Code</span><span id="shcode"></span></div>
+    <div class="btns">
+      <button type="button" class="primary" id="shadd"></button>
+      <button type="button" id="shalt"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+// ==CORE==
+const W="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131".split(" ");
+function symbols(code){
+  const d=String(code).padStart(10,"0"), v=[];
+  for(let i=0;i<10;i+=2) v.push(+d.slice(i,i+2));
+  let s=105;
+  v.forEach((x,i)=>{s+=(i+1)*x});
+  v.push(s%103);
+  return v;
+}
+function bars(code){
+  const v=symbols(code), rects=[];
+  let x=0;
+  for(const val of v){
+    const p=W[val];
+    for(let i=0;i<6;i++){const w=+p[i]; if(i%2===0) rects.push([x,w]); x+=w;}
+  }
+  rects.push([x,2]); x+=2;
+  return {rects,total:x,v};
+}
+const SPIRITS=["Gin","Rum","Vodka","Tequila","Whiskey"];
+function decode(code){
+  const sel=[];
+  for(let i=0;i<5;i++) if((code>>>(8+i))&1) sel.push(SPIRITS[i]);
+  const a=[(code>>>13)&7,(code>>>16)&7,(code>>>19)&7];
+  return {
+    glass:["Lowball","Highball","Shaker"][(code>>>1)&3]||"?",
+    water:(code>>>3)&31,
+    id:(code>>>22)&511,
+    spirits:sel.map((n,i)=>({name:n,amt:sel.length>3?a[0]:a[i]}))
+  };
+}
+/* Deckel in Millimetern: großer Kreis plus Lasche, gemessen am Foto, 79 x 65 mm */
+const G={cx:46.6,cy:32.5,R:32.3,tx:8.3,r:8.05};
+const BOX={cx:43.7,cy:42.5,w:26,h:12,line:0.5};
+const NAME={y:34.8,maxW:44,fs:2.5,ls:0.08};
+const BAR_H=11, UNIT0=0.19;
+const LID_W=79, LID_H=65;
+const FIT=(()=>{
+  const D=G.cx-G.tx, s=(G.R-G.r)/D, c=Math.sqrt(1-s*s);
+  const aU=Math.atan2(-c,-s), aL=Math.atan2(c,-s);
+  const f=n=>+n.toFixed(3);
+  const bigU=[G.cx+G.R*Math.cos(aU),G.cy+G.R*Math.sin(aU)], bigL=[G.cx+G.R*Math.cos(aL),G.cy+G.R*Math.sin(aL)];
+  const tipU=[G.tx+G.r*Math.cos(aU),G.cy+G.r*Math.sin(aU)], tipL=[G.tx+G.r*Math.cos(aL),G.cy+G.r*Math.sin(aL)];
+  const d="M"+bigU.map(f)+"A"+G.R+" "+G.R+" 0 1 1 "+bigL.map(f)+"L"+tipL.map(f)+"A"+G.r+" "+G.r+" 0 0 1 "+tipU.map(f)+"Z";
+  const poly=[];
+  for(let i=0;i<=300;i++){const a=aU+(aL-aU)*i/300; poly.push([G.cx+G.R*Math.cos(a),G.cy+G.R*Math.sin(a)]);}
+  for(let i=1;i<=120;i++){const a=aL+((aU+2*Math.PI)-aL)*i/120; poly.push([G.tx+G.r*Math.cos(a),G.cy+G.r*Math.sin(a)]);}
+  return {d,poly};
+})();
+const LID_D=FIT.d, LID_POLY=FIT.poly;
+/* A4-Bogen: 2 Spalten, 4 Reihen */
+const PAGE={w:210,h:297,cols:2,rows:4,gx:6,gy:5};
+PAGE.per=PAGE.cols*PAGE.rows;
+PAGE.x0=(PAGE.w-(PAGE.cols*LID_W+(PAGE.cols-1)*PAGE.gx))/2;
+PAGE.y0=(PAGE.h-(PAGE.rows*LID_H+(PAGE.rows-1)*PAGE.gy))/2;
+function slot(i){const c=i%PAGE.cols, r=Math.floor(i/PAGE.cols); return {x:PAGE.x0+c*(LID_W+PAGE.gx), y:PAGE.y0+r*(LID_H+PAGE.gy)};}
+function barGeom(u){
+  const x0=BOX.cx-34*u;
+  const y0=BOX.cy-BOX.h/2+BOX.line-0.05, h=BAR_H+0.1;
+  return {x0,y0,h};
+}
+// ==/CORE==
+
+// [Name, Spirituose, Glas, Code, ältere Version]
+const DRINKS=[
+["19th Hole","Vodka","Highball",532735083],
+["Amaretto Sour","Vodka","Lowball",37782585],
+["Apple Cayenne Lemon Drop","Vodka","Shaker",520143917],
+["Aviation","Gin","Shaker",57645],
+["Bee Merry","Tequila","Shaker",570476589],
+["Bees Knees","Gin","Shaker",318824749],
+["Blackberry Mango","Vodka","Shaker",641729757],
+["Blackberry Margarita","Tequila","Lowball",201377873],
+["Bloody Mary","Vodka","Lowball",251716689],
+["Blue Raspberry Lemon Drop","Vodka","Shaker",599835693],
+["Blueberry Lemon Drop","Vodka","Shaker",524338221],
+["Brown Butter Old Fashioned","Whiskey","Lowball",629207041],
+["Candyman Margarita","Tequila","Lowball",461424721],
+["Clausmopolitan","Vodka","Shaker",369157165],
+["Cosmopolitan","Vodka","Shaker",364962861],
+["Cupid's Arrow","Gin","Shaker",239124821],
+["Espresso Martini","Vodka","Shaker",406905877],
+["Frosted Orchard","Vodka","Highball",625001587],
+["Frosty Navel","Vodka","Highball",578864243],
+["Frosty's Bananas Foster","Whiskey","Lowball",562090017],
+["Georgia Peach Iced Tea","Tequila+Vodka+Rum","Highball",690261507],
+["Ginger Peach Iced Tea","Vodka","Highball",117499051],
+["Ginger Pear Noel","Whiskey","Lowball",557895713],
+["Gingerbread Cookie Martini","Rum","Shaker",490783269],
+["Great Gatsby","Gin","Shaker",390119765],
+["Hawaiian Iced Tea","Tequila+Vodka+Rum","Highball",686067203],
+["Holiday Spiced Old Fashioned","Whiskey","Lowball",373354497],
+["Holly Hibiscus Sour","Tequila","Shaker",574679085],
+["Hurricane","Rum","Highball",197190267],
+["Jalapeno Lime Shrub","Tequila","Lowball",172017697],
+["Jalapeño Lime Shrub","Tequila","Lowball",51233,true],
+["Jollypeno Margarita","Tequila","Lowball",620808273],
+["Lemon Drop","Vodka","Shaker",163628077],
+["Lime Daiquiri","Rum","Shaker",222347821],
+["Long Beach Iced Tea","Tequila+Vodka+Rum","Highball",694455811],
+["Long Island Iced Tea","Tequila+Vodka+Rum","Highball",86281731],
+["Love Potion","Gin","Highball",587252091],
+["Low-Cal Cosmopolitan","Vodka","Shaker",42029],
+["Low-Cal Margarita","Tequila","Lowball",43089],
+["Low-Cal Old Fashioned","Whiskey","Lowball",29413377],
+["Low-Cal Whiskey Sour","Whiskey","Lowball",151048225],
+["Lychee Martini","Vodka","Shaker",511738965],
+["Mai Tai","Rum","Lowball",104907297],
+["Mango Margarita","Tequila","Lowball",88131665],
+["Manhattan","Whiskey","Lowball",100724737],
+["Maple Pecan Pie","Whiskey+Vodka","Lowball",537285633],
+["Margarita","Tequila","Lowball",394324049],
+["Mezcalita","Tequila","Lowball",591448145],
+["Mint Julep","Whiskey","Lowball",121688097],
+["Mistletoe Margarita","Tequila","Lowball",302041169],
+["Northside","Vodka","Highball",180405283],
+["Old Fashioned","Whiskey","Lowball",71364609],
+["Painkiller","Rum","Highball",339796603],
+["Passion Fruit Margarita","Tequila","Lowball",234932305],
+["Peach Lychee","Vodka","Shaker",650118365],
+["Peanut Butter Cup","Whiskey","Shaker",553709573],
+["Peary Christmas","Tequila","Lowball",457214009],
+["Penicillin","Whiskey","Shaker",335605765],
+["Pineapple Margarita","Tequila","Lowball",205572177],
+["Pineapple Passion Fruit","Vodka","Shaker",645924061],
+["Raspberry Ginger Gimlet","Gin","Shaker",411091245],
+["Rum Breeze","Rum","Highball",49787,true],
+["Rum Breeze","Rum","Highball",58770043],
+["Rum Runner","Vodka+Rum","Highball",415680051],
+["Rum Swizzle","Rum","Shaker",436265597],
+["Santa-Gria","Rum","Highball",583058027],
+["Sex on the Beach","Vodka","Highball",62973035],
+["Sidecar","Whiskey","Shaker",213962797],
+["Spicy Margarita","Tequila","Lowball",59473],
+["Starry Night","Tequila","Highball",616613963],
+["Strawberry Acai","Vodka","Shaker",633341149],
+["Strawberry Coconut Daiquiri","Rum","Shaker",545309229],
+["Strawberry Guava Margarita","Tequila","Lowball",474007633],
+["Strawberry Lemon Drop","Vodka","Shaker",515949613],
+["Sugar Plum Fairy","Gin","Shaker",486588757],
+["Sweater Weather","Whiskey","Lowball",482406401],
+["Tennessee Iced Tea","Whiskey+Tequila+Vodka","Highball",681876483],
+["Tequila Sunrise","Tequila","Lowball",289458209],
+["The Grinch Appletini","Vodka","Shaker",499172413],
+["Uptown Rocks","Gin","Lowball",67158377],
+["Whiskey Smash","Whiskey","Lowball",155242529],
+["Whiskey Sour","Whiskey","Lowball",54579233],
+["White Snagria","Rum","Highball",276873835],
+["Winter Pear-Adise","Gin","Shaker",612417837],
+["Winter White Cosmo","Vodka","Shaker",566289453],
+["Witch's Heart","Vodka","Shaker",21029893],
+["Yuletide Hurricane","Rum","Highball",356573819]
+];
+
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const de=(n,f=1)=>n.toLocaleString("de-DE",{maximumFractionDigits:f});
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const UNITS=[0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23];
+const SPK=["gin","rum","vodka","tequila","whiskey"], SPN=["Gin","Rum","Vodka","Tequila","Whiskey"];
+const GLASS=["Lowball","Highball","Shaker"];
+const SPCOL={Gin:"--sp-gin",Rum:"--sp-rum",Vodka:"--sp-vodka",Tequila:"--sp-tequila",Whiskey:"--sp-whiskey"};
+const colOf=sp=>sp.includes("+")?"--sp-mix":(SPCOL[sp]||"--accent");
+
+/* ---------- Glas-Symbole (10 x 10 Einheiten) ---------- */
+const ICONS={
+  Lowball:[[[1,3.2],[9,3.2],[8.1,9.6],[1.9,9.6]]],
+  Highball:[[[2.5,.4],[7.5,.4],[6.9,9.6],[3.1,9.6]]],
+  Shaker:[[[4.1,.4],[5.9,.4],[6.3,1.7],[3.7,1.7]],[[3,2.1],[7,2.1],[7.4,3.4],[2.6,3.4]],[[2.6,3.8],[7.4,3.8],[6.6,9.6],[3.4,9.6]]]
+};
+const iconPolys=(kind,x,y,s)=>ICONS[kind].map(p=>p.map(([a,b])=>[x+a*s/10,y+b*s/10]));
+const polyD=ps=>ps.map(p=>"M"+p.map(q=>q[0].toFixed(3)+" "+q[1].toFixed(3)).join("L")+"Z").join("");
+const iconSvg=kind=>'<svg class="gl ic" viewBox="0 0 10 10" aria-hidden="true"><path d="'+polyD(ICONS[kind])+'"/></svg>';
+/* Bunte Glas-Grafiken für die Oberfläche: Umriss in Textfarbe, Flüssigkeit in der Farbe der Spirituose (--c) */
+const ART={
+  Lowball:'<path class="l" d="M8.4 19H31.6L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/><rect class="i" x="13" y="15.5" width="8" height="8" rx="2" transform="rotate(-12 17 19.5)"/><rect class="i" x="21" y="20" width="7" height="7" rx="2" transform="rotate(10 24.5 23.5)"/><path class="o" d="M6.5 11.5H33.5L30.4 33.2Q30.2 35 28.4 35H11.6Q9.8 35 9.6 33.2Z"/>',
+  Highball:'<path class="l" d="M12.4 13H27.6L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><rect class="i" x="15.5" y="17" width="7" height="7" rx="2" transform="rotate(-8 19 20.5)"/><rect class="i" x="19" y="25" width="6.5" height="6.5" rx="2" transform="rotate(12 22 28)"/><path class="o" d="M11 4.5H29L26.4 34.4Q26.3 36.5 24.3 36.5H15.7Q13.7 36.5 13.6 34.4Z"/><path class="o" d="M23 10L27.5 1.5"/>',
+  Shaker:'<path class="l" d="M13.6 17H26.4L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="o" d="M17 3.2H23L24.2 7.6H15.8Z"/><path class="o" d="M13.2 7.6H26.8L28 12H12Z"/><path class="o" d="M12.4 12H27.6L25 34.8Q24.8 36.8 22.8 36.8H17.2Q15.2 36.8 15 34.8Z"/><path class="o" d="M13.2 17H26.8"/>'
+};
+const glassArt=kind=>'<svg class="gl2" viewBox="0 0 40 40" aria-hidden="true">'+ART[kind]+'</svg>';
+
+/* ---------- Rezept <-> Code ---------- */
+function encode(r){
+  const on=SPK.filter(k=>r.sp[k].on);
+  let code=1+r.glass*2+r.water*8+(r.id32||0)*4194304;
+  SPK.forEach((k,i)=>{if(r.sp[k].on) code+=Math.pow(2,8+i)});
+  let a=on.map(k=>r.sp[k].amt); if(on.length>3) a=[a[0]];
+  a.forEach((v,i)=>{code+=v*Math.pow(2,13+3*i)});
+  return code;
+}
+function toRecipe(code){
+  const flags=SPK.map((k,i)=>(code>>>(8+i))&1), on=SPK.filter((k,i)=>flags[i]);
+  const a=[(code>>>13)&7,(code>>>16)&7,(code>>>19)&7];
+  const sp={}; SPK.forEach(k=>sp[k]={on:false,amt:4});
+  on.forEach((k,i)=>{sp[k]={on:true,amt:on.length>3?a[0]:a[i]}});
+  return {glass:Math.min(2,(code>>>1)&3),water:(code>>>3)&31,sp};
+}
+const spText=r=>{const on=SPK.filter(k=>r.sp[k].on);return on.map(k=>SPN[SPK.indexOf(k)]+(on.length>3?"":" "+r.sp[k].amt)).join(" + ")||"nur Wasser"};
+
+/* ---------- Texte auf dem Deckel ---------- */
+const mctx=document.createElement("canvas").getContext("2d");
+const FONT_SCREEN='Inter, Arial, sans-serif';
+const FONT_PDF='Arial, Helvetica, "Liberation Sans", sans-serif';
+/* Helvetica-Bold Breiten (Zeichen 32 bis 255), damit der Text im PDF auf jedem Gerät gleich einpasst */
+const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,278,278,556,500,1000,556,556,333,1000,667,333,1000,278,611,278,278,278,278,500,500,350,556,1000,333,1000,556,333,944,278,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const safe=(s,font)=>{
+  s=String(s).replace(/[\u2018\u2019\u201B]/g,"'").replace(/[\u201C\u201D\u201E]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...");
+  if(font!==FONT_PDF) return s;
+  return [...s].map(ch=>{const c=ch.charCodeAt(0);return (c<32||c>255||(c>=127&&c<160))?"?":ch}).join("");
+};
+function widths(text,font){
+  if(font===FONT_PDF) return [...text].map(ch=>{const c=ch.charCodeAt(0);return (c>=32&&c<256?HB[c-32]:600)/1000});
+  mctx.font="600 100px "+font;
+  return [...text].map(ch=>mctx.measureText(ch).width/100);
+}
+const tw=(t,font)=>widths(t,font).reduce((a,b)=>a+b,0);
+function run(text,font,fsMax,maxW,lsEm){
+  const w=widths(text,font), n=w.length, w1=w.reduce((a,b)=>a+b,0)+Math.max(0,n-1)*lsEm;
+  const fs=Math.min(fsMax,maxW/w1);
+  return {t:text,fs,total:w1*fs,ls:lsEm*fs,w};
+}
+const GL={fs:2.1,ls:.1,maxW:20,icon:4.4,gap:1.2,y:50.6,base:54.0};
+const NT={cx:46.6,y0:59.6,lh:2.3,maxW:23,fs:1.8,min:1.4};
+function wrap(text,font,fs){
+  const words=text.split(" "), lines=[]; let cur="";
+  for(const w of words){
+    const t=cur?cur+" "+w:w;
+    if(!cur||tw(t,font)*fs<=NT.maxW) cur=t; else {lines.push(cur);cur=w}
+  }
+  lines.push(cur); return lines;
+}
+function noteLines(text,font){
+  text=text.trim().replace(/\s+/g," "); if(!text) return null;
+  const ok=(L,fs)=>L.length<=2&&L.every(l=>tw(l,font)*fs<=NT.maxW+1e-6);
+  for(let fs=NT.fs;fs>=NT.min-1e-6;fs-=.1){const L=wrap(text,font,fs); if(ok(L,fs)) return {fs,L};}
+  let t=text;
+  while(t.length>3){t=t.slice(0,-1).trimEnd(); const L=wrap(t+"...",font,NT.min); if(ok(L,NT.min)) return {fs:NT.min,L};}
+  return null;
+}
+function lidModel(it,font){
+  const nm=run(safe(it.name.trim()||"Drink",font).toLocaleUpperCase("de-DE"),font,NAME.fs,NAME.maxW,NAME.ls);
+  nm.x=BOX.cx-nm.total/2; nm.y=NAME.y;
+  const gt=run(safe(it.glass,font).toUpperCase(),font,GL.fs,GL.maxW,GL.ls);
+  const p0=iconPolys(it.glass,0,0,GL.icon); let bx0=1e9,bx1=-1e9;
+  p0.flat().forEach(p=>{bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0])});
+  const iw=bx1-bx0, xs=BOX.cx-(iw+GL.gap+gt.total)/2;
+  const icon=iconPolys(it.glass,xs-bx0,GL.y,GL.icon);
+  gt.x=xs+iw+GL.gap; gt.y=GL.base;
+  const nl=noteLines(safe(it.note||"",font),font);
+  const notes=nl?nl.L.map((t,i)=>{const w=widths(t,font),T=w.reduce((a,b)=>a+b,0)*nl.fs;return {t,fs:nl.fs,total:T,ls:0,w,x:NT.cx-T/2,y:NT.y0+i*NT.lh}}):[];
+  return {nm,gt,icon,notes};
+}
+function barPath(code,u){
+  const g=barGeom(u);
+  return bars(code).rects.map(([x,w])=>"M"+(g.x0+x*u).toFixed(3)+" "+g.y0.toFixed(3)+"h"+(w*u).toFixed(3)+"v"+g.h.toFixed(3)+"h-"+(w*u).toFixed(3)+"z").join("");
+}
+function lidSvg(it,u,cut){
+  const m=lidModel(it,FONT_SCREEN);
+  const T=o=>'<text x="'+o.x.toFixed(3)+'" y="'+o.y.toFixed(3)+'" font-size="'+o.fs.toFixed(3)+'" textLength="'+o.total.toFixed(3)+'" lengthAdjust="spacing">'+esc(o.t)+'</text>';
+  const bx=BOX.cx-BOX.w/2+BOX.line/2, by=BOX.cy-BOX.h/2+BOX.line/2;
+  return '<svg viewBox="0 0 '+LID_W+' '+LID_H+'" role="img" aria-label="Deckel '+esc(it.name)+'" xmlns="http://www.w3.org/2000/svg">'+
+    '<path d="'+LID_D+'" fill="#fff" stroke="'+(cut?'#8a8a8a':'none')+'" stroke-width=".18"/>'+
+    '<g font-family="Inter, Arial, sans-serif" font-weight="600" fill="#111">'+T(m.nm)+T(m.gt)+m.notes.map(T).join("")+'</g>'+
+    '<path d="'+polyD(m.icon)+'" fill="#111"/>'+
+    '<rect x="'+bx+'" y="'+by+'" width="'+(BOX.w-BOX.line)+'" height="'+(BOX.h-BOX.line)+'" fill="none" stroke="#111" stroke-width="'+BOX.line+'"/>'+
+    '<path d="'+barPath(it.code,u)+'" fill="#000"/></svg>';
+}
+
+/* ---------- Daten ---------- */
+const mkDrink=d=>({key:"d"+d[3],name:d[0],code:d[3],glass:d[2],note:"",custom:false,sp:d[1],old:!!d[4]});
+const DR=DRINKS.map(mkDrink).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+const COSMO="d364962861";
+/* Mixer-Set: Sorte, Bartesian-Vorbild, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
+const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Snagria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
+const MX=MIXMAP.map(([n,b,t],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:t===2?d.code%4194304:d.code,glass:d.glass,note:"2 Fläschchen vorher ins Glas",custom:false,sp:d.sp,mix:true,base:b,kind:t}});
+const kindTxt=t=>t===1?"genau":t===0?"ähnlich":"Vorlage";
+let RECIPES=[];
+const mkCustom=r=>({key:"c"+r.id,name:r.name||"Eigener Drink",code:encode(r),glass:GLASS[r.glass],note:r.note||"",custom:true,sp:spText(r),r});
+const allItems=()=>[...MX,...DR,...RECIPES.map(mkCustom)];
+const byKey=k=>allItems().find(i=>i.key===k);
+const KEY="bartesian-state-v4", RKEY="bartesian-rezepte-v1";
+const S={tab:"drinks",f:"mine",q:"",sel:new Set(),copies:1,cuts:true,test:false,unit:UNIT0,dl:null,sheet:null,edit:false};
+function cleanRecipe(r){
+  if(!r||typeof r!=="object") return null;
+  const sp={}; SPK.forEach(k=>{const s=(r.sp&&r.sp[k])||{};sp[k]={on:!!s.on,amt:Math.min(7,Math.max(0,Math.round(+s.amt)||0))}});
+  if(sp.gin.on&&sp.rum.on) sp.rum.on=false;
+  return {id:String(r.id||"").replace(/[^a-z0-9]/gi,"").slice(0,16)||uid(),name:String(r.name||"").trim().slice(0,28)||"Eigener Drink",
+    glass:Math.min(2,Math.max(0,Math.round(+r.glass)||0)),water:Math.min(31,Math.max(0,Math.round(+r.water)||0)),sp,note:String(r.note||"").trim().slice(0,50)};
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+try{
+  const rr=JSON.parse(lsGet(RKEY)||"[]"); if(Array.isArray(rr)) RECIPES=rr.map(cleanRecipe).filter(Boolean);
+}catch(e){}
+try{
+  let r=JSON.parse(lsGet(KEY)||"null");
+  if(!r){const o=JSON.parse(lsGet("bartesian-barcodes-v3")||"null"); if(o) r={sel:(o.sel||[]).map(c=>"d"+c),copies:o.copies,cuts:o.cuts,unit:o.unit};}
+  if(r){
+    const keys=new Set(allItems().map(i=>i.key));
+    S.sel=new Set((r.sel||[]).filter(k=>keys.has(k)));
+    if(typeof r.copies==="number") S.copies=Math.min(20,Math.max(1,r.copies));
+    if(typeof r.cuts==="boolean") S.cuts=r.cuts;
+    if(UNITS.includes(r.unit)) S.unit=r.unit;
+  }
+}catch(e){}
+const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,unit:S.unit,sel:[...S.sel]}));
+const saveR=()=>lsSet(RKEY,JSON.stringify(RECIPES));
+const chosen=()=>allItems().filter(i=>S.sel.has(i.key));
+
+let toastT=0;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
+
+/* ---------- Reiter ---------- */
+function show(tab){
+  S.tab=tab;
+  $$(".view").forEach(v=>{v.hidden=v.id!=="v-"+tab});
+  $$("[data-tab]").forEach(b=>{if(b.dataset.tab===tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current")});
+  if(tab==="print") renderPrint();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]"); if(b) show(b.dataset.tab)});
+function updateBadge(){
+  const n=chosen().length;
+  $$("[data-badge]").forEach(b=>{b.hidden=!n;b.textContent=n});
+}
+
+/* ---------- Drinks ---------- */
+const FILTERS=[["mine","Meine Sorten",null],["all","Alle Drinks",null],["sel","Gewählt",null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
+function renderChips(){
+  $("#chips").innerHTML=FILTERS.map(([k,l,c])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(S.f===k)+'">'+(c?'<i class="dot" style="--c:var('+c+')"></i>':'')+l+(k==="sel"?' ('+[...MX,...DR].filter(i=>S.sel.has(i.key)).length+')':'')+'</button>').join("");
+}
+const matches=i=>{
+  const q=S.q.trim().toLowerCase();
+  if(q&&!(i.name.toLowerCase().includes(q)||i.sp.toLowerCase().includes(q)||i.glass.toLowerCase().includes(q))) return false;
+  if(S.f==="all"||S.f==="mine") return true;
+  if(S.f==="sel") return S.sel.has(i.key);
+  if(S.f==="Mix") return i.sp.includes("+");
+  return i.sp===S.f;
+};
+function cardHtml(i){
+  const on=S.sel.has(i.key), c=i.custom?"--accent":colOf(i.sp.split(" ")[0]==="Gin"||i.sp.includes("+")?i.sp:i.sp.split(" ")[0]);
+  return '<article class="card'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:var('+c+')">'+
+    '<button type="button" class="tile" data-tick aria-pressed="'+on+'" aria-label="'+esc(i.name)+' zum Druck '+(on?'entfernen':'hinzufügen')+'">'+glassArt(i.glass)+'<span class="ck"></span></button>'+
+    '<button type="button" class="open" data-open><b>'+esc(i.name)+'</b><small><i class="dot" style="--c:var('+c+')"></i><span>'+i.glass+' · '+esc(i.sp)+(i.old?' · ältere Version':'')+(i.mix?' · '+kindTxt(i.kind):'')+'</span></small></button></article>';
+}
+const pool=()=>S.f==="mine"?MX:S.f==="sel"?[...MX,...DR]:DR;
+function renderGrid(){
+  renderChips();
+  const P=pool(), list=P.filter(matches);
+  const mi=$("#mineinfo"); mi.hidden=S.f!=="mine";
+  $("#grid").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty"><b>Nichts gefunden</b>Passe die Suche oder den Filter an.</div>';
+  $("#cnt").textContent=list.length===P.length?P.length+(S.f==="mine"?" Sorten aus deinem Set":" Drinks"):list.length+" von "+P.length;
+}
+function toggle(key,force){
+  const on=force===undefined?!S.sel.has(key):force;
+  on?S.sel.add(key):S.sel.delete(key);
+  save(); updateBadge();
+}
+function onTick(key){
+  toggle(key);
+  if(S.f==="sel"&&S.tab==="drinks") renderGrid(); else {renderChips(); refreshCards(key)}
+  if(S.sheet===key) fillSheet();
+}
+function refreshCards(key){
+  $$('[data-k="'+key+'"]').forEach(c=>{
+    const on=S.sel.has(key); c.classList.toggle("on",on);
+    const t=c.querySelector("[data-tick]"); t.setAttribute("aria-pressed",on);
+  });
+}
+function gridClicks(e){
+  const card=e.target.closest(".card"); if(!card) return;
+  const k=card.dataset.k;
+  if(e.target.closest("[data-tick]")) onTick(k); else if(e.target.closest("[data-open]")) openSheet(k);
+}
+$("#grid").addEventListener("click",gridClicks);
+$("#ogrid").addEventListener("click",gridClicks);
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(!b) return; S.f=b.dataset.f; renderGrid()});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;renderGrid()});
+$("#all").onclick=()=>{pool().filter(i=>!i.old&&matches(i)).forEach(i=>S.sel.add(i.key));save();updateBadge();renderGrid()};
+$("#none").onclick=()=>{pool().filter(matches).forEach(i=>S.sel.delete(i.key));save();updateBadge();renderGrid()};
+
+/* ---------- Detailblatt ---------- */
+function meterRow(label,val,max,col,txt){
+  return '<div class="m" style="--c:var('+col+')"><span>'+label+'</span><span class="bar"><i style="width:'+Math.max(4,Math.round(val/max*100))+'%"></i></span><b>'+txt+'</b></div>';
+}
+function fillSheet(){
+  const it=byKey(S.sheet); if(!it){closeSheet();return}
+  $("#shlid").innerHTML=lidSvg(it,S.unit,true);
+  $("#shname").textContent=it.name;
+  $("#shsub").textContent=it.glass+" · "+(it.custom?"eigenes Rezept":it.sp)+(it.old?" · ältere Version (Drink-ID 0)":"")+(it.mix?" · Vorbild: "+it.base+" ("+kindTxt(it.kind)+")":"");
+  const k=decode(it.code); let h="";
+  k.spirits.forEach(s=>{h+=meterRow(s.name,s.amt+1,8,SPCOL[s.name],"Stufe "+s.amt)});
+  h+=meterRow("Wasser",k.water+1,32,"--sp-gin","Stufe "+k.water);
+  if(it.note) h+='<p class="help">Auf dem Deckel: „'+esc(it.note)+'“</p>';
+  $("#shrows").innerHTML=h;
+  $("#shcode").textContent=it.code;
+  const on=S.sel.has(it.key);
+  $("#shadd").textContent=on?"Aus dem Druck entfernen":"Zum Druck hinzufügen";
+  $("#shalt").textContent=it.custom?"Bearbeiten":"Als Vorlage nutzen";
+}
+function openSheet(key){S.sheet=key;fillSheet();$("#shw").hidden=false;document.body.classList.add("lock");$("#shx").focus()}
+function closeSheet(){S.sheet=null;$("#shw").hidden=true;document.body.classList.remove("lock")}
+$("#shx").onclick=closeSheet;
+$("#shw").addEventListener("click",e=>{if(e.target.id==="shw") closeSheet()});
+$("#shadd").onclick=()=>{if(S.sheet) onTick(S.sheet)};
+$("#shalt").onclick=()=>{
+  const it=byKey(S.sheet); if(!it) return; closeSheet();
+  if(it.custom) openEditor(it.r); else openEditor(null,it);
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#shw").hidden) closeSheet()});
+
+/* ---------- Eigene Rezepte ---------- */
+function renderOwn(){
+  const g=$("#ogrid");
+  g.innerHTML=RECIPES.length?RECIPES.map(r=>cardHtml(mkCustom(r))).join(""):
+    '<div class="empty"><b>Noch keine eigenen Rezepte</b>Lege Glas, Spirituosen und Wasser fest. Der Barcode entsteht automatisch.<br><button type="button" class="primary" id="new2">+ Erstes Rezept anlegen</button></div>';
+  const b=$("#new2"); if(b) b.onclick=()=>openEditor();
+}
+$("#new").onclick=()=>openEditor();
+
+const E={id:null,name:"",glass:2,water:6,sp:{},note:""};
+const newSp=()=>{const o={};SPK.forEach(k=>o[k]={on:false,amt:4});return o};
+function buildEditor(){
+  $("#edglass").innerHTML=GLASS.map((g,i)=>'<button type="button" data-g="'+i+'" aria-pressed="false">'+glassArt(g)+g+'</button>').join("");
+  $("#edsp").innerHTML=SPK.map((k,i)=>'<div class="sprow" data-sp="'+k+'" style="--c:var('+SPCOL[SPN[i]]+')"><button type="button" aria-pressed="false"><span class="sw"></span>'+SPN[i]+'</button><input type="range" min="0" max="7" step="1" aria-label="'+SPN[i]+' Menge"><output></output></div>').join("");
+  $("#edtpl").innerHTML='<option value="">Keine Vorlage</option>'+DR.map(i=>'<option value="'+i.key+'">'+esc(i.name)+' ('+i.glass+', '+esc(i.sp)+')</option>').join("");
+}
+function openEditor(r,tpl){
+  S.edit=true;
+  const base=r?JSON.parse(JSON.stringify(r)):{id:null,name:"",glass:2,water:6,sp:{...newSp(),vodka:{on:true,amt:4}},note:""};
+  if(!r&&tpl){const t=toRecipe(tpl.code);Object.assign(base,{name:tpl.name+" (eigen)",glass:t.glass,water:t.water,sp:t.sp})}
+  Object.assign(E,base);
+  $("#own-list").hidden=true; $("#own-edit").hidden=false;
+  $("#edtitle").textContent=E.id?"Rezept bearbeiten":"Neues Rezept";
+  $("#eddel").hidden=!E.id; $("#eddel").textContent="Löschen"; delArm=false;
+  fillForm();
+  if(S.tab!=="own") show("own"); else window.scrollTo(0,0);
+}
+function closeEditor(){S.edit=false;$("#own-edit").hidden=true;$("#own-list").hidden=false;renderOwn();window.scrollTo(0,0)}
+function fillForm(){
+  $("#edname").value=E.name; $("#ednote").value=E.note||"";
+  $$("#edglass button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.g===E.glass));
+  $("#edwater").value=E.water; $("#edtpl").value="";
+  syncForm();
+}
+function syncForm(){
+  const on=SPK.filter(k=>E.sp[k].on), shared=on.length>3;
+  $$("#edsp .sprow").forEach(row=>{
+    const k=row.dataset.sp, s=E.sp[k], rng=row.querySelector("input"), out=row.querySelector("output");
+    row.querySelector("button").setAttribute("aria-pressed",s.on);
+    const v=shared&&on[0]!==k&&s.on?E.sp[on[0]].amt:s.amt;
+    rng.value=v; out.textContent=s.on?v:"–"; rng.disabled=!s.on||(shared&&on[0]!==k);
+  });
+  $("#edwout").textContent=E.water;
+  const w=$("#edwarn");
+  w.hidden=on.length>0&&true; if(!on.length){w.hidden=false;w.textContent="Keine Spirituose gewählt: Die Maschine gibt nur Wasser aus."}
+  const it={name:E.name.trim()||"Eigener Drink",glass:GLASS[E.glass],note:E.note||"",code:encode(E)};
+  $("#edprev").innerHTML=lidSvg(it,S.unit,true);
+  $("#edcode").textContent=it.code;
+  $("#edbc").textContent=bars(it.code).v.join(" ");
+}
+$("#edname").addEventListener("input",e=>{E.name=e.target.value;syncForm()});
+$("#ednote").addEventListener("input",e=>{E.note=e.target.value;syncForm()});
+$("#edwater").addEventListener("input",e=>{E.water=+e.target.value;syncForm()});
+$("#edglass").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;E.glass=+b.dataset.g;$$("#edglass button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#edglass").addEventListener("click",syncForm);
+$("#edsp").addEventListener("click",e=>{
+  const row=e.target.closest(".sprow"); if(!row||!e.target.closest("button")) return;
+  const k=row.dataset.sp, s=E.sp[k]; s.on=!s.on;
+  if(s.on&&k==="gin"&&E.sp.rum.on){E.sp.rum.on=false;toast("Gin und Rum teilen sich eine Leitung. Rum wurde ausgeschaltet.")}
+  if(s.on&&k==="rum"&&E.sp.gin.on){E.sp.gin.on=false;toast("Gin und Rum teilen sich eine Leitung. Gin wurde ausgeschaltet.")}
+  syncForm();
+});
+$("#edsp").addEventListener("input",e=>{
+  const row=e.target.closest(".sprow"); if(!row) return;
+  E.sp[row.dataset.sp].amt=+e.target.value; syncForm();
+});
+$("#edtpl").addEventListener("change",e=>{
+  const it=byKey(e.target.value); if(!it) return;
+  const t=toRecipe(it.code); E.glass=t.glass;E.water=t.water;E.sp=t.sp;
+  if(!E.name.trim()) E.name=it.name+" (eigen)";
+  const keep=$("#edname").value; fillForm(); $("#edname").value=E.name=keep.trim()?keep:E.name;
+  syncForm();
+});
+$("#edback").onclick=closeEditor;
+$("#edsave").onclick=()=>{
+  const r=cleanRecipe({id:E.id||uid(),name:E.name,glass:E.glass,water:E.water,sp:E.sp,note:E.note});
+  const i=RECIPES.findIndex(x=>x.id===r.id);
+  if(i>=0) RECIPES[i]=r; else {RECIPES.push(r);S.sel.add("c"+r.id)}
+  saveR();save();updateBadge();closeEditor();
+  toast(i>=0?"Gespeichert":"Gespeichert und zum Druck hinzugefügt");
+};
+let delArm=false,delT=0;
+$("#eddel").onclick=()=>{
+  const b=$("#eddel");
+  if(!delArm){delArm=true;b.textContent="Wirklich löschen?";clearTimeout(delT);delT=setTimeout(()=>{delArm=false;b.textContent="Löschen"},3500);return}
+  RECIPES=RECIPES.filter(x=>x.id!==E.id);S.sel.delete("c"+E.id);
+  saveR();save();updateBadge();closeEditor();toast("Rezept gelöscht");
+};
+$("#ioexp").onclick=()=>{
+  const t=JSON.stringify({bartesian:1,recipes:RECIPES});
+  const ta=$("#iotext"); ta.value=t; ta.select();
+  try{navigator.clipboard.writeText(t).then(()=>toast("Text kopiert")).catch(()=>{})}catch(e){}
+};
+$("#ioimp").onclick=()=>{
+  try{
+    const o=JSON.parse($("#iotext").value.trim()); const arr=Array.isArray(o)?o:o.recipes;
+    if(!Array.isArray(arr)) throw 0;
+    let n=0;
+    arr.map(cleanRecipe).filter(Boolean).forEach(r=>{const i=RECIPES.findIndex(x=>x.id===r.id); if(i>=0)RECIPES[i]=r; else RECIPES.push(r); n++});
+    saveR();updateBadge();renderOwn();toast(n+" Rezept"+(n===1?"":"e")+" übernommen");
+  }catch(e){toast("Der Text ist kein gültiger Export.")}
+};
+
+/* ---------- Druck ---------- */
+function sheetCells(){
+  const list=chosen(), out=[];
+  if(S.test){
+    const it=list[0]||byKey(COSMO);
+    for(const u of UNITS) out.push({it,u,label:"Einheit "+de(u,2)+" mm = "+de(68*u)+" mm breit"});
+    return out;
+  }
+  for(const it of list) for(let c=0;c<S.copies;c++) out.push({it,u:S.unit,label:""});
+  return out;
+}
+const paginate=cells=>{const p=[];for(let i=0;i<cells.length;i+=PAGE.per)p.push(cells.slice(i,i+PAGE.per));return p;};
+function renderPrint(){
+  const items=chosen(), cells=sheetCells(), pages=paginate(cells), n=cells.length, np=pages.length;
+  $("#sumn").textContent=n;
+  $("#sumtxt").innerHTML=(S.test?"Testdeckel":"Deckel")+" auf "+np+" Seite"+(np===1?"":"n")+" A4"+(items.length&&!S.test?"<br>"+items.length+" Drink"+(items.length===1?"":"s")+" × "+S.copies:"");
+  $("#pchips").innerHTML=items.map(i=>'<button type="button" data-rm="'+i.key+'" aria-label="'+esc(i.name)+' entfernen"><span>'+esc(i.name)+'</span><i>×</i></button>').join("");
+  let html="";
+  pages.forEach(pg=>{
+    html+='<div class="page">';
+    pg.forEach((c,i)=>{const s=slot(i);html+='<div class="cell" style="--x:'+s.x+';--y:'+s.y+'">'+lidSvg(c.it,c.u,S.cuts)+(c.label?'<div class="tl">'+esc(c.label)+'</div>':'')+'</div>'});
+    html+='</div>';
+  });
+  $("#pages").innerHTML=html||'<div class="empty"><b>Noch nichts gewählt</b>Tippe bei den Drinks oder bei deinen eigenen Rezepten auf das Glas, um einen Deckel zum Druck hinzuzufügen.<br><button type="button" class="primary" id="togo">Zu den Drinks</button></div>';
+  const tg=$("#togo"); if(tg) tg.onclick=()=>show("drinks");
+  $("#info").textContent=S.test?"Testbogen: Balkenbreite von 0,16 bis 0,23 mm":"Barcode "+de(68*S.unit)+" × "+BAR_H+" mm im Kasten "+BOX.w+" × "+BOX.h+" mm";
+  $("#testbox").hidden=!S.test;
+  $("#copies").value=S.copies; $("#cuts").checked=S.cuts; $("#test").checked=S.test;
+  $("#unit").innerHTML=UNITS.map(u=>'<option value="'+u+'"'+(u===S.unit?' selected':'')+'>'+de(u,2)+' mm · Barcode '+de(68*u)+' mm breit</option>').join("");
+  ["pdf","prt","png","pv"].forEach(id=>{const b=$("#"+id); if(!b.hidden) b.disabled=!n});
+}
+$("#pchips").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;toggle(b.dataset.rm,false);refreshCards(b.dataset.rm);renderPrint()});
+const setCopies=v=>{S.copies=Math.min(20,Math.max(1,Math.round(v)||1));save();renderPrint()};
+$("#cm").onclick=()=>setCopies(S.copies-1);
+$("#cp").onclick=()=>setCopies(S.copies+1);
+$("#copies").addEventListener("change",e=>setCopies(parseInt(e.target.value,10)));
+$("#cuts").addEventListener("change",e=>{S.cuts=e.target.checked;save();renderPrint()});
+$("#test").addEventListener("change",e=>{S.test=e.target.checked;renderPrint()});
+$("#unit").addEventListener("change",e=>{S.unit=parseFloat(e.target.value);save();renderPrint()});
+$("#pv").onclick=()=>{$("#app").classList.add("printview");window.scrollTo(0,0)};
+$("#back").onclick=()=>$("#app").classList.remove("printview");
+
+/* ---------- PDF (Vektor, exakte Millimeter) ---------- */
+const PT=72/25.4;
+const pf=n=>(+n).toFixed(3);
+const pesc=s=>s.replace(/[\\()]/g,m=>"\\"+m);
+function pdfCell(c,ox,oy){
+  const X=x=>pf((ox+x)*PT), Y=y=>pf((PAGE.h-(oy+y))*PT);
+  let s="";
+  if(S.cuts){
+    s+=pf(.18*PT)+" w 0.55 G\n";
+    LID_POLY.forEach((p,i)=>{s+=X(p[0])+" "+Y(p[1])+(i?" l\n":" m\n")});
+    s+="h S\n";
+  }
+  const x0=BOX.cx-BOX.w/2+BOX.line/2, y0=BOX.cy-BOX.h/2+BOX.line/2;
+  s+=pf(BOX.line*PT)+" w 0 G\n"+X(x0)+" "+Y(y0+BOX.h-BOX.line)+" "+pf((BOX.w-BOX.line)*PT)+" "+pf((BOX.h-BOX.line)*PT)+" re S\n";
+  const g=barGeom(c.u);
+  s+="0 g\n";
+  bars(c.it.code).rects.forEach(([x,w])=>{s+=X(g.x0+x*c.u)+" "+Y(g.y0+g.h)+" "+pf(w*c.u*PT)+" "+pf(g.h*PT)+" re\n"});
+  s+="f\n";
+  const m=lidModel(c.it,FONT_PDF);
+  s+="0.07 g\n";
+  m.icon.forEach(p=>{p.forEach((q,i)=>{s+=X(q[0])+" "+Y(q[1])+(i?" l\n":" m\n")});s+="h f\n"});
+  const tj=o=>"BT /F1 "+pf(o.fs*PT)+" Tf "+pf(o.ls*PT)+" Tc 0.07 g "+X(o.x)+" "+Y(o.y)+" Td ("+pesc(o.t)+") Tj ET\n";
+  s+=tj(m.nm)+tj(m.gt)+m.notes.map(tj).join("");
+  if(c.label){
+    const w=tw(safe(c.label,FONT_PDF),FONT_PDF)*2.3;
+    s+="BT /F1 "+pf(2.3*PT)+" Tf 0 Tc 0.25 g "+X(LID_W/2-w/2)+" "+Y(LID_H+3.6)+" Td ("+pesc(safe(c.label,FONT_PDF))+") Tj ET\n";
+  }
+  return s;
+}
+function makePdf(pages){
+  const out=[], offs=[]; let len=0;
+  const push=s=>{out.push(s);len+=s.length};
+  const obj=(n,body)=>{offs[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n")};
+  const np=pages.length;
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>(4+2*i)+" 0 R").join(" ")+"] /Count "+np+" >>");
+  obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  pages.forEach((cells,i)=>{
+    let content="";
+    cells.forEach((c,j)=>{const s=slot(j);content+=pdfCell(c,s.x,s.y)});
+    obj(4+2*i,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pf(PAGE.w*PT)+" "+pf(PAGE.h*PT)+"] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+2*i)+" 0 R >>");
+    obj(5+2*i,"<< /Length "+content.length+" >>\nstream\n"+content+"endstream");
+  });
+  const xr=len; let x="xref\n0 "+(4+2*np)+"\n0000000000 65535 f \n";
+  for(let n=1;n<=3+2*np;n++) x+=String(offs[n]).padStart(10,"0")+" 00000 n \n";
+  push(x+"trailer\n<< /Size "+(4+2*np)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");
+  const str=out.join(""), u8=new Uint8Array(str.length);
+  for(let i=0;i<str.length;i++) u8[i]=str.charCodeAt(i)&255;
+  return new Blob([u8],{type:"application/pdf"});
+}
+(async()=>{
+  try{
+    if(window.claude&&claude.use){
+      const d=await claude.use("downloads");
+      if(d&&d.save){S.dl=d;$("#pdf").hidden=false;if(S.tab==="print")renderPrint()}
+    }
+  }catch(e){}
+})();
+const APP=typeof window.Android!=="undefined";
+if(APP){
+  document.body.classList.add("app");
+  $("#pdf").hidden=false; $("#prt").hidden=false; $("#png").hidden=true; $("#pv").hidden=true;
+  $("#pdf").textContent="PDF speichern und öffnen";
+}
+const toB64=blob=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
+async function nativePdf(print){
+  const cells=sheetCells(); if(!cells.length) return;
+  const name=S.test?"Bartesian-Testbogen.pdf":"Bartesian-Deckel.pdf";
+  const data=await toB64(makePdf(paginate(cells)));
+  if(print) Android.printPdf(name,data); else Android.savePdf(name,data);
+}
+$("#prt").onclick=()=>{nativePdf(true)};
+$("#pdf").onclick=async()=>{
+  if(APP){nativePdf(false);return}
+  const cells=sheetCells(), btn=$("#pdf");
+  if(!cells.length||!S.dl) return;
+  const old=btn.textContent;
+  try{
+    const blob=makePdf(paginate(cells));
+    await S.dl.save({filename:S.test?"Bartesian-Testbogen.pdf":"Bartesian-Deckel.pdf",data:blob});
+    btn.textContent="Gespeichert";
+  }catch(e){
+    btn.textContent=(e&&e.code==="declined")?"Abgebrochen":"Speichern nicht möglich";
+  }
+  setTimeout(()=>{btn.textContent=old},2500);
+};
+
+/* ---------- PNG-Seiten (300 dpi, A4) ---------- */
+const DPI=300, PXMM=DPI/25.4, PW=2480, PH=3508;
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return (c^0xFFFFFFFF)>>>0}
+function withDpi(buf){
+  const src=new Uint8Array(buf), ppm=Math.round(DPI/0.0254);
+  const chunk=new Uint8Array(21), dv=new DataView(chunk.buffer);
+  dv.setUint32(0,9); chunk.set([0x70,0x48,0x59,0x73],4);
+  dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
+  dv.setUint32(17,crc32(chunk.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);
+  out.set(src.subarray(0,33),0); out.set(chunk,33); out.set(src.subarray(33),54);
+  return out;
+}
+function drawCell(ctx,c,ox,oy){
+  const k=PXMM, px=ox*k, py=oy*k;
+  ctx.setTransform(k,0,0,k,px,py);
+  if(S.cuts){ctx.strokeStyle="#8a8a8a";ctx.lineWidth=.18;ctx.stroke(new Path2D(LID_D))}
+  ctx.strokeStyle="#111";ctx.lineWidth=BOX.line;
+  ctx.strokeRect(BOX.cx-BOX.w/2+BOX.line/2,BOX.cy-BOX.h/2+BOX.line/2,BOX.w-BOX.line,BOX.h-BOX.line);
+  ctx.fillStyle="#000";
+  const g=barGeom(c.u);
+  for(const [x,w] of bars(c.it.code).rects) ctx.fillRect(g.x0+x*c.u,g.y0,w*c.u,g.h);
+  const m=lidModel(c.it,FONT_SCREEN);
+  ctx.fillStyle="#111";
+  m.icon.forEach(p=>{ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()});
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.textBaseline="alphabetic";ctx.textAlign="left";
+  const put=o=>{
+    ctx.font="600 "+(o.fs*k)+"px "+FONT_SCREEN;
+    let tx=px+o.x*k; const ty=py+o.y*k;
+    [...o.t].forEach((ch,i)=>{ctx.fillText(ch,tx,ty);tx+=(o.w[i]*o.fs+o.ls)*k});
+  };
+  put(m.nm);put(m.gt);m.notes.forEach(put);
+  if(c.label){
+    ctx.fillStyle="#333";ctx.font="500 "+(2.3*k)+"px "+FONT_SCREEN;ctx.textAlign="center";
+    ctx.fillText(c.label,px+LID_W/2*k,py+(LID_H+3.6)*k);
+  }
+}
+const canvasBlob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
+async function makePngs(){
+  const box=$("#pngs"), cells=sheetCells();
+  box.hidden=false;
+  if(!cells.length){box.innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Wähle zuerst mindestens einen Drink.</p>';return}
+  box.querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));
+  box.innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Wird erzeugt …</p>';
+  try{await document.fonts.load("600 20px Inter")}catch(e){}
+  const pages=paginate(cells);
+  const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH;
+  const ctx=cv.getContext("2d");
+  let html='<h2>Bilder zum Speichern</h2><p class="help">Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf A4, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.</p>';
+  for(let i=0;i<pages.length;i++){
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,PW,PH);
+    pages[i].forEach((c,j)=>{const s=slot(j);drawCell(ctx,c,s.x,s.y)});
+    const blob=await canvasBlob(cv);
+    const url=URL.createObjectURL(new Blob([withDpi(await blob.arrayBuffer())],{type:"image/png"}));
+    html+='<figure><img src="'+url+'" alt="Bogen Seite '+(i+1)+'"><figcaption>Seite '+(i+1)+' von '+pages.length+' · '+PW+' × '+PH+' Pixel, 300 dpi, A4</figcaption></figure>';
+  }
+  box.innerHTML=html;
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#png").onclick=()=>{makePngs().catch(()=>{$("#pngs").hidden=false;$("#pngs").innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Die Bilder konnten in diesem Browser nicht erzeugt werden. Nutze die Druckansicht.</p>'})};
+
+/* ---------- Zurück-Taste der App ---------- */
+window.appBack=()=>{
+  if(!$("#shw").hidden){closeSheet();return true}
+  if($("#app").classList.contains("printview")){$("#app").classList.remove("printview");return true}
+  if(S.edit){closeEditor();return true}
+  if(S.tab!=="drinks"){show("drinks");return true}
+  return false;
+};
+
+/* ---------- Updates über GitHub (nur in der App) ---------- */
+async function checkUpdate(){
+  try{
+    const ver=Android.version(), repo=Android.repo(), cur=parseInt(String(ver).split(".").pop(),10);
+    $(".brand p").textContent="Deckel in Originalgröße drucken · Version "+ver;
+    if(!repo||!cur) return;
+    const r=await fetch("https://api.github.com/repos/"+repo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok) return;
+    const j=await r.json(), n=parseInt(String(j.tag_name||"").split(".").pop(),10);
+    const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||""));
+    if(!(n>cur)||!a||!/^https:\/\/github\.com\//.test(a.browser_download_url||"")) return;
+    $("#updtxt").textContent="Neue Version "+String(j.tag_name).replace(/^v/,"")+" ist da.";
+    $("#updgo").onclick=()=>Android.openUrl(a.browser_download_url);
+    $("#updx").onclick=()=>{$("#upd").hidden=true};
+    $("#upd").hidden=false;
+  }catch(e){}
+}
+/* ---------- Start ---------- */
+(()=>{
+  const code=364962861, bx=BOX.cx-BOX.w/2+BOX.line/2, by=BOX.cy-BOX.h/2+BOX.line/2;
+  $("#logo").innerHTML='<path d="'+LID_D+'" fill="currentColor"/><rect x="'+bx+'" y="'+by+'" width="'+(BOX.w-BOX.line)+'" height="'+(BOX.h-BOX.line)+'" rx="1" fill="none" stroke="var(--surface)" stroke-width="1.6"/><path d="'+barPath(code,UNIT0)+'" fill="var(--surface)"/><path d="'+polyD(iconPolys("Shaker",39.9,50.4,7.5))+'" fill="var(--surface)"/>';
+})();
+buildEditor();
+renderGrid(); renderOwn(); updateBadge(); show("drinks");
+if(APP) checkUpdate();
+</script>
+
+</body></html>
