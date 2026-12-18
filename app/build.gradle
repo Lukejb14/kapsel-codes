@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'de.bartesian.pods'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'de.bartesian.pods'
         minSdk 29
-        targetSdk 34
+        targetSdk 36
         versionCode = Integer.parseInt((findProperty('vc') ?: '1').toString())
         versionName = (findProperty('vn') ?: '1.0').toString()
         buildConfigField 'String', 'REPO', '"' + (findProperty('repo') ?: '') + '"'
@@ -19,6 +19,8 @@ android {
         buildConfig true
     }
 
+    // Nur noch für lokale Testbauten und als alter Schlüssel in der Signatur-Kette.
+    // Die Release-APK wird auf GitHub mit dem privaten Schlüssel signiert (siehe .github/workflows/build.yml).
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -31,7 +33,12 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            debuggable false
         }
+    }
+
+    lint {
+        checkReleaseBuilds false
     }
 
     compileOptions {

@@ -154,8 +154,35 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // Ab Android 15 zeichnet die App bis unter Status- und Navigationsleiste.
+        // Abstand halten, damit nichts verdeckt wird; die Tastatur schiebt den Inhalt hoch.
+        web.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 30) {
+            web.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets b = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout()
+                        | android.view.WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+        }
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+
+        // Zurück-Geste (ab Android 13; ab Android 16 der einzige Weg)
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+    }
+
+    private void handleBack() {
+        web.evaluateJavascript("(window.appBack?window.appBack():false)", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (!"true".equals(v)) finish();
+            }
+        });
     }
 
     // Reste abgebrochener Update-Downloads löschen und den Hinweis "Aktualisiert" schließen
@@ -191,12 +218,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("(window.appBack?window.appBack():false)", new ValueCallback<String>() {
-            @Override
-            public void onReceiveValue(String v) {
-                if (!"true".equals(v)) finish();
-            }
-        });
+        handleBack();
     }
 
     private void toast(final String text) {

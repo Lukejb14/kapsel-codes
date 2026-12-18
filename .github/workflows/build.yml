@@ -19,12 +19,43 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-      - name: APK bauen
-        run: gradle --no-daemon :app:assembleDebug -Pvc=${{ github.run_number }} -Pvn=1.${{ github.run_number }} -Prepo=${{ github.repository }}
+          gradle-version: '8.13'
+
+      - name: Schlüssel prüfen
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Die Secrets SIGNING_KEY und SIGNING_PASSWORD fehlen. Siehe ANLEITUNG.md, Abschnitt Signatur."
+            exit 1
+          fi
+
+      - name: APK bauen (Release, unsigniert)
+        run: gradle --no-daemon :app:assembleRelease -Pvc=${{ github.run_number }} -Pvn=1.${{ github.run_number }} -Prepo=${{ github.repository }}
+
+      - name: APK signieren
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # Kette vom alten (öffentlichen) Testschlüssel zum neuen privaten Schlüssel.
+          # So lässt sich die neue Version über die alte installieren, ohne Deinstallation.
+          "$BT/apksigner" rotate --out "$RUNNER_TEMP/lineage.bin" \
+            --old-signer --ks app/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey \
+            --new-signer --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod
+          "$BT/apksigner" sign \
+            --ks app/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey \
+            --next-signer --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod \
+            --lineage "$RUNNER_TEMP/lineage.bin" --rotation-min-sdk-version 28 \
+            --out Pod-Deckel.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/apksigner" verify --verbose --print-certs Pod-Deckel.apk
+          rm -f "$RUNNER_TEMP/release.jks"
+
       - name: Release mit APK anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Pod-Deckel.apk
           gh release create "v1.${{ github.run_number }}" Pod-Deckel.apk --title "Version 1.${{ github.run_number }}" --notes "Automatisch gebaut aus dem letzten Stand. Die App meldet neue Versionen selbst."
