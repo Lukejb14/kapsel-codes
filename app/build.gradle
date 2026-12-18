@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'de.bartesian.pods'
+    namespace 'io.github.mirkopp40.poddeckel'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'de.bartesian.pods'
+        applicationId 'io.github.mirkopp40.poddeckel'
         minSdk 29
         targetSdk 36
         versionCode = Integer.parseInt((findProperty('vc') ?: '1').toString())
@@ -19,16 +19,7 @@ android {
         buildConfig true
     }
 
-    // Nur noch für lokale Testbauten und als alter Schlüssel in der Signatur-Kette.
     // Die Release-APK wird auf GitHub mit dem privaten Schlüssel signiert (siehe .github/workflows/build.yml).
-    signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
-    }
 
     buildTypes {
         release {

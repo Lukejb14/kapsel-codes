@@ -77,16 +77,24 @@ Die App wird mit deinem eigenen, privaten Schlüssel signiert. Er liegt in `Doku
    - Name `SIGNING_PASSWORD`, Wert: der Inhalt von `SIGNING_PASSWORD.txt`
 3. Fertig. Fehlen die Secrets, bricht der Bau mit einer Meldung ab.
 
-Die erste so signierte Version trägt beide Schlüssel (den alten Test-Schlüssel und den neuen). Darum installiert sie sich ganz normal über die alte Version.
+### Umzug auf den neuen Paketnamen (einmalig, ab Version 1.9)
+
+Der Paketname der App ist seit Version 1.9 `io.github.mirkopp40.poddeckel` (vorher stand ein Markenname drin). Für Android ist das eine neue App, sie installiert sich nicht über die alte. Einmal umziehen:
+
+1. In der **alten** App: Reiter **Eigene** → „Sichern und mit Freunden teilen“ → **Exportieren**. Der Text wird kopiert.
+2. Die **neue** App installieren: in der alten App auf **Jetzt aktualisieren** tippen oder `https://github.com/mirkopp40/kapsel-codes/releases/latest` öffnen. Sie erscheint als zweite App „Pod Deckel“.
+3. In der **neuen** App: Reiter **Eigene** → Text einfügen → **Importieren**.
+4. Die **alte** App deinstallieren (lange auf das Icon drücken → Deinstallieren).
+
+Die eigenen Rezepte ziehen so mit um. Die Auswahl der Drinks zum Drucken muss man neu antippen.
 
 ### Play Protect
 
 Fragt Android beim Installieren „App scannen lassen?“, tippe auf **Scannen** bzw. **App zur Sicherheitsprüfung senden**. Das kommt bei neuen Apps außerhalb des Play Stores vor. Blockiert Play Protect die App trotzdem, kann man sie hier zur Prüfung einreichen: https://support.google.com/googleplay/android-developer/contact/protectappeals
 
-Ab 2027 verlangt Google auch für Apps außerhalb des Play Stores eine Registrierung des Entwicklers. Für wenige Geräte gibt es dafür ein kostenloses Konto („Limited distribution“, bis 50 Geräte): https://developer.android.com/developer-verification/guides/limited-distribution. Dort trägt man den Paketnamen `de.bartesian.pods` und den Fingerabdruck des neuen Schlüssels ein.
+Ab 2027 verlangt Google auch für Apps außerhalb des Play Stores eine Registrierung des Entwicklers. Für wenige Geräte gibt es dafür ein kostenloses Konto („Limited distribution“, bis 50 Geräte): https://developer.android.com/developer-verification/guides/limited-distribution. Dort trägt man den Paketnamen `io.github.mirkopp40.poddeckel` und den Fingerabdruck des neuen Schlüssels ein.
 
 ## Hinweise
 
 - Das Repository ist öffentlich. Wer den Link kennt, kann die App laden. Alle Rechte an Namen und Marken der Maschine und ihrer Hersteller liegen bei den Herstellern. Die App ist nicht mit ihnen verbunden.
-- `app/debug.keystore` ist der alte, öffentliche Test-Schlüssel. Er bleibt im Ordner, weil er für die Übergabe zum neuen Schlüssel gebraucht wird. Updates kann man mit ihm allein nicht mehr signieren.
 - Wer das Repository nicht öffentlich haben will: Dann auf „Private“ stellen. Die automatische Update-Meldung und der Download am Handy funktionieren dann nicht mehr. Du verteilst die APK von Hand.

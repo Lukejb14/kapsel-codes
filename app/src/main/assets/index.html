@@ -8,7 +8,7 @@
 @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 :root{color-scheme:light dark}[hidden]{display:none!important}body{margin:0;font:14px system-ui}</style></head><body>
 <title>Pod Deckel</title>
-<meta name="claude:search" content="Werkzeug für Besitzer einer Bartesian-Cocktailmaschine. Man wählt Drinks aus einer Liste mit allen bekannten Pods oder legt eigene Rezepte mit Glas, Spirituosen und Wasser an, und druckt ausschneidbare Deckel mit Barcode, Drinkname und Glasart in Originalgröße als PDF. Helles und dunkles Layout. Auch: Pod-Aufkleber, Kapsel-Ersatz, Barcode-Generator, eigene Cocktails.">
+<meta name="claude:search" content="Werkzeug für Besitzer einer Kapsel-Cocktailmaschine. Man wählt Drinks aus einer Liste mit allen bekannten Pods oder legt eigene Rezepte mit Glas, Spirituosen und Wasser an, und druckt ausschneidbare Deckel mit Barcode, Drinkname und Glasart in Originalgröße als PDF. Helles und dunkles Layout. Auch: Pod-Aufkleber, Kapsel-Ersatz, Barcode-Generator, eigene Cocktails.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: drei Reiter (Drinks, Eigene, Druck). Handy: schwebende Reiterleiste unten, Detailblatt von unten. Desktop: Reiter oben, Detailblatt als Fenster.
@@ -775,7 +775,7 @@ function lidSvg(it,u,cut){
 const mkDrink=d=>({key:"d"+d[3],name:d[0],code:d[3],glass:d[2],note:"",custom:false,sp:d[1],old:!!d[4]});
 const DR=DRINKS.map(mkDrink).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 const COSMO="d364962861";
-/* Mixer-Set: Sorte, Bartesian-Vorbild, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
+/* Mixer-Set: Sorte, Vorbild-Drink, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
 const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Snagria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
 const MIXCOL=["#e8913a","#a8d63c","#f2b134","#7fcf4a","#ff8a4c","#f3dfa0","#2bb5e8","#5fcf86","#c3de48","#b3263e","#e03a6e","#ead36a","#d9a05b","#ff7a9a"];
 const MX=MIXMAP.map(([n,b,t],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:t===2?d.code%4194304:d.code,glass:d.glass,note:"2 Fläschchen vorher ins Glas",custom:false,sp:d.sp,mix:true,base:b,kind:t,color:MIXCOL[i]}});
@@ -1026,7 +1026,7 @@ $("#eddel").onclick=()=>{
   saveR();save();updateBadge();closeEditor();toast("Rezept gelöscht");
 };
 $("#ioexp").onclick=()=>{
-  const t=JSON.stringify({bartesian:1,recipes:RECIPES});
+  const t=JSON.stringify({app:"pod-deckel",v:1,recipes:RECIPES});
   const ta=$("#iotext"); ta.value=t; ta.select();
   try{navigator.clipboard.writeText(t).then(()=>toast("Text kopiert")).catch(()=>{})}catch(e){}
 };
@@ -1150,7 +1150,7 @@ if(APP){
 const toB64=blob=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
 async function nativePdf(print){
   const cells=sheetCells(); if(!cells.length) return;
-  const name=S.test?"Bartesian-Testbogen.pdf":"Bartesian-Deckel.pdf";
+  const name=S.test?"Pod-Deckel-Testbogen.pdf":"Pod-Deckel.pdf";
   const data=await toB64(makePdf(paginate(cells)));
   if(print) Android.printPdf(name,data); else Android.savePdf(name,data);
 }
@@ -1162,7 +1162,7 @@ $("#pdf").onclick=async()=>{
   const old=btn.textContent;
   try{
     const blob=makePdf(paginate(cells));
-    await S.dl.save({filename:S.test?"Bartesian-Testbogen.pdf":"Bartesian-Deckel.pdf",data:blob});
+    await S.dl.save({filename:S.test?"Pod-Deckel-Testbogen.pdf":"Pod-Deckel.pdf",data:blob});
     btn.textContent="Gespeichert";
   }catch(e){
     btn.textContent=(e&&e.code==="declined")?"Abgebrochen":"Speichern nicht möglich";

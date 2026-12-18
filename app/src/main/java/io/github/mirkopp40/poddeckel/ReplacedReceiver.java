@@ -1,4 +1,4 @@
-package de.bartesian.pods;
+package io.github.mirkopp40.poddeckel;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

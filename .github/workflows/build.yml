@@ -41,15 +41,9 @@ jobs:
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
-          # Kette vom alten (öffentlichen) Testschlüssel zum neuen privaten Schlüssel.
-          # So lässt sich die neue Version über die alte installieren, ohne Deinstallation.
-          "$BT/apksigner" rotate --out "$RUNNER_TEMP/lineage.bin" \
-            --old-signer --ks app/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey \
-            --new-signer --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod
+          # Nur der eigene, private Schlüssel.
           "$BT/apksigner" sign \
-            --ks app/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey \
-            --next-signer --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod \
-            --lineage "$RUNNER_TEMP/lineage.bin" --rotation-min-sdk-version 28 \
+            --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod \
             --out Pod-Deckel.apk app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/apksigner" verify --verbose --print-certs Pod-Deckel.apk
           rm -f "$RUNNER_TEMP/release.jks"

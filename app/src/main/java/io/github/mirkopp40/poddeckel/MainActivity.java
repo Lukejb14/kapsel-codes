@@ -1,4 +1,4 @@
-package de.bartesian.pods;
+package io.github.mirkopp40.poddeckel;
 
 import android.app.Activity;
 import java.net.URL;
@@ -39,7 +39,7 @@ import java.io.OutputStream;
 
 public class MainActivity extends Activity {
 
-    private static final String ACT = "de.bartesian.pods.INSTALL_STATUS";
+    private static final String ACT = "io.github.mirkopp40.poddeckel.INSTALL_STATUS";
     private WebView web;
     private volatile boolean updating = false;
 
