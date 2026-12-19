@@ -157,7 +157,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return true;
+                // Nur die eigene Seite neu laden lassen (z. B. nach dem Sprachwechsel), alles andere blocken
+                return !request.getUrl().toString().startsWith("file:///android_asset/");
             }
 
             @Override

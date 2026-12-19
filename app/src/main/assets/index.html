@@ -1619,7 +1619,9 @@ $("#infow").addEventListener("click",e=>{if(e.target.id==="infow") closeInfo()})
 $("#langseg").addEventListener("click",e=>{
   const b=e.target.closest("[data-lang]"); if(!b) return;
   const v=b.dataset.lang; if(v==="auto") lsSet("poddeckel-lang",""); else lsSet("poddeckel-lang",v);
-  const u=new URL(location.href); u.searchParams.delete("lang"); location.replace(u.href);
+  if(v===LANG||(v==="auto"&&!lsGet("poddeckel-lang")&&LANG===(String(navigator.language||"").toLowerCase().startsWith("de")?"de":"en"))){closeInfo();return}
+  const u=new URL(location.href);
+  if(u.searchParams.has("lang")){u.searchParams.delete("lang"); location.replace(u.href)} else location.reload();
 });
 $("#iscan").onclick=()=>{closeInfo(); openScan()};
 $("#iprint").onclick=()=>{closeInfo(); show("print"); const d=$("#phelp"); d.open=true; setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)};
