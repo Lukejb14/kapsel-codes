@@ -26,6 +26,8 @@ import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -41,6 +43,9 @@ public class MainActivity extends Activity {
 
     private static final String ACT = "io.github.mirkopp40.poddeckel.INSTALL_STATUS";
     private WebView web;
+    // Kamera-Anfrage der Seite, die auf die Android-Erlaubnis wartet
+    private PermissionRequest pendingCam;
+    private static final int REQ_CAM = 8;
     private volatile boolean updating = false;
 
     private final BroadcastReceiver installReceiver = new BroadcastReceiver() {
@@ -147,6 +152,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -158,6 +164,28 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
                 deliverShare();
+            }
+        });
+        // Kamera für „Deckel scannen“: nur Video, nur nach Android-Erlaubnis
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                boolean video = false;
+                for (String r : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
+                }
+                if (!video) {
+                    request.deny();
+                    return;
+                }
+                if (checkSelfPermission(android.Manifest.permission.CAMERA)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                } else {
+                    if (pendingCam != null) pendingCam.deny();
+                    pendingCam = request;
+                    requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+                }
             }
         });
         handleShareIntent(getIntent());
@@ -185,6 +213,17 @@ public class MainActivity extends Activity {
     }
 
     // Text, der aus einer anderen App (z. B. WhatsApp) an "Pod Deckel" geteilt wurde
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_CAM || pendingCam == null) return;
+        boolean ok = grantResults.length > 0
+                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        if (ok) pendingCam.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        else pendingCam.deny();
+        pendingCam = null;
+    }
+
     private String pendingShare;
     private boolean pageReady = false;
 
@@ -330,9 +369,9 @@ public class MainActivity extends Activity {
                     send.setType("text/plain");
                     send.putExtra(Intent.EXTRA_TEXT, text);
                     try {
-                        startActivity(Intent.createChooser(send, "Rezepte teilen"));
+                        startActivity(Intent.createChooser(send, getString(R.string.share_title)));
                     } catch (Exception e) {
-                        toast("Teilen nicht möglich.");
+                        toast(getString(R.string.share_failed));
                     }
                 }
             });
@@ -345,13 +384,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openUrl(String url) {
-            if (url == null || !url.startsWith("https://github.com/")) return;
+            // Nur GitHub (Updates) und der Amazon-Link zum Mix-Set dürfen geöffnet werden
+            if (url == null || !(url.startsWith("https://github.com/")
+                    || url.equals("https://www.amazon.de/dp/B07Z474WGS"))) return;
             try {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
             } catch (Exception e) {
-                toast("Link konnte nicht geöffnet werden.");
+                toast(getString(R.string.link_failed));
             }
         }
 
@@ -365,7 +406,7 @@ public class MainActivity extends Activity {
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                 final Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) {
-                    toast("PDF konnte nicht gespeichert werden.");
+                    toast(getString(R.string.pdf_failed));
                     return;
                 }
                 OutputStream os = getContentResolver().openOutputStream(uri);
@@ -374,7 +415,7 @@ public class MainActivity extends Activity {
                 } finally {
                     os.close();
                 }
-                toast("Gespeichert im Ordner Downloads.");
+                toast(getString(R.string.pdf_saved));
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -385,13 +426,13 @@ public class MainActivity extends Activity {
                             startActivity(view);
                         } catch (ActivityNotFoundException e) {
                             Toast.makeText(MainActivity.this,
-                                    "Keine App zum Öffnen von PDF gefunden. Die Datei liegt in Downloads.",
+                                    getString(R.string.pdf_no_viewer),
                                     Toast.LENGTH_LONG).show();
                         }
                     }
                 });
             } catch (Exception e) {
-                toast("PDF konnte nicht gespeichert werden: " + e.getMessage());
+                toast(getString(R.string.pdf_failed_reason, e.getMessage()));
             }
         }
 
@@ -401,7 +442,7 @@ public class MainActivity extends Activity {
             try {
                 data = Base64.decode(base64, Base64.DEFAULT);
             } catch (Exception e) {
-                toast("Drucken nicht möglich: " + e.getMessage());
+                toast(getString(R.string.print_failed, e.getMessage()));
                 return;
             }
             runOnUiThread(new Runnable() {

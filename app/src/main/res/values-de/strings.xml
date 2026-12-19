@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_label">Rezepte importieren</string>
+    <string name="share_title">Rezepte teilen</string>
+    <string name="share_failed">Teilen nicht möglich.</string>
+    <string name="link_failed">Link konnte nicht geöffnet werden.</string>
+    <string name="pdf_failed">PDF konnte nicht gespeichert werden.</string>
+    <string name="pdf_failed_reason">PDF konnte nicht gespeichert werden: %1$s</string>
+    <string name="pdf_saved">Gespeichert im Ordner Downloads.</string>
+    <string name="pdf_no_viewer">Keine App zum Öffnen von PDF gefunden. Die Datei liegt in Downloads.</string>
+    <string name="print_failed">Drucken nicht möglich: %1$s</string>
+    <string name="updated_title">Pod Deckel ist aktualisiert</string>
+    <string name="updated_text">Tippen, um die neue Version zu öffnen.</string>
+    <string name="channel_updates">Updates</string>
+</resources>

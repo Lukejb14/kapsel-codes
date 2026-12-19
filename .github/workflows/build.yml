@@ -63,11 +63,11 @@ jobs:
         run: |
           SHA=$(sha256sum Pod-Deckel.apk | cut -d' ' -f1)
           cat > notes.md <<EOF
-          Automatisch gebaut aus Commit ${GITHUB_SHA::7} ([Bau-Lauf](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})). Die App meldet neue Versionen selbst.
+          Built automatically from commit ${GITHUB_SHA::7} ([build run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})). The app shows a notice when a new version is out; tap **Update now** to install it.
 
-          **SHA-256** von \`Pod-Deckel.apk\`:
+          **SHA-256** of \`Pod-Deckel.apk\`:
           \`$SHA\`
 
-          Herkunft prüfen: \`gh attestation verify Pod-Deckel.apk -R ${{ github.repository }}\`
+          Verify provenance: \`gh attestation verify Pod-Deckel.apk -R ${{ github.repository }}\`
           EOF
           gh release create "v1.${{ github.run_number }}" Pod-Deckel.apk --title "Version 1.${{ github.run_number }}" --notes-file notes.md

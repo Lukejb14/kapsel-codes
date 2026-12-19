@@ -1,0 +1,38 @@
+name: Missing or wrong drink
+description: A capsule flavor is missing, or a drink has the wrong name, glass or barcode.
+title: "[Drink] "
+labels: ["drink"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The easiest way: open the app, tap the scan button at the top and scan an original lid. It shows the code, which you can paste below.
+  - type: input
+    id: name
+    attributes:
+      label: Drink name (as printed on the capsule)
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Code
+      description: From "Scan a lid" in the app, if you have it.
+      placeholder: "532735083"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's the problem?
+      options:
+        - It's missing in the app
+        - Wrong name
+        - Wrong glass
+        - Barcode doesn't work
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A photo of the original lid helps.

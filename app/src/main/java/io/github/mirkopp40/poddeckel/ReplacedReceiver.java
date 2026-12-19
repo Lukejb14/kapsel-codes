@@ -22,13 +22,13 @@ public class ReplacedReceiver extends BroadcastReceiver {
         // Die App schließt ihn selbst, sobald sie wieder offen ist.
         try {
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            nm.createNotificationChannel(new NotificationChannel("upd", "Updates", NotificationManager.IMPORTANCE_HIGH));
+            nm.createNotificationChannel(new NotificationChannel("upd", context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_HIGH));
             PendingIntent pi = PendingIntent.getActivity(context, 0, open,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(context, "upd")
                     .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentTitle("Pod Deckel ist aktualisiert")
-                    .setContentText("Tippen, um die neue Version zu öffnen.")
+                    .setContentTitle(context.getString(R.string.updated_title))
+                    .setContentText(context.getString(R.string.updated_text))
                     .setContentIntent(pi)
                     .setAutoCancel(true)
                     .build();

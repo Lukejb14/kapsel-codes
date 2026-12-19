@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English is the default for every device language except German (values-de) -->
+<resources>
+    <string name="app_name" translatable="false">Pod Deckel</string>
+    <string name="import_label">Import recipes</string>
+    <string name="share_title">Share recipes</string>
+    <string name="share_failed">Sharing is not possible.</string>
+    <string name="link_failed">Could not open the link.</string>
+    <string name="pdf_failed">Could not save the PDF.</string>
+    <string name="pdf_failed_reason">Could not save the PDF: %1$s</string>
+    <string name="pdf_saved">Saved to the Downloads folder.</string>
+    <string name="pdf_no_viewer">No app found to open PDFs. The file is in Downloads.</string>
+    <string name="print_failed">Printing is not possible: %1$s</string>
+    <string name="updated_title">Pod Deckel has been updated</string>
+    <string name="updated_text">Tap to open the new version.</string>
+    <string name="channel_updates">Updates</string>
+</resources>

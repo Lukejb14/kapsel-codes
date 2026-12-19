@@ -1,0 +1,47 @@
+name: Bug report
+description: Something doesn't work, a lid isn't read, or the app crashes.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! English or German is fine. Please don't post personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Tap the (i) button at the top of the app.
+      placeholder: "Version 1.12"
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 8, Android 16"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where?
+      options:
+        - Printing / barcode not read by the machine
+        - Scanning a lid with the camera
+        - Installing or updating
+        - My recipes / sharing
+        - Something else
+  - type: textarea
+    id: print
+    attributes:
+      label: Printing details (if it's about printing)
+      description: Printer, paper, scale setting (100% / actual size?), bar width you used.
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots or photos
+      description: Drag images here. A photo of the printed lid helps a lot.

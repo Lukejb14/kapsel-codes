@@ -1,52 +1,69 @@
 # Pod Deckel
 
-Android-App zum Drucken von Ersatz-Deckeln für die Kapseln einer Cocktailmaschine. Jeder Deckel trägt den passenden Barcode, den Drinknamen und die Glasart, in Originalgröße zum Ausschneiden.
+Android app that prints replacement lids for the capsules of a cocktail machine. Every lid carries the matching barcode, the drink name and the glass type, in original size, ready to cut out.
 
-> **Inoffizielles Hobbyprojekt.** Nicht mit dem Hersteller der Maschine (Bartesian) verbunden und nicht von ihm unterstützt. Alle Marken- und Produktnamen gehören ihren Inhabern.
+> **Unofficial hobby project.** Not affiliated with, endorsed by or connected to the machine's manufacturer (Bartesian). All brand and product names belong to their owners.
 
-*English: Unofficial hobby app that prints replacement capsule lids (barcode, drink name, glass) as a PDF. German UI. Not affiliated with the machine's manufacturer.*
+<p align="center">
+  <img src="docs/screenshots/mix-set.png" width="250" alt="Mix Set drinks">
+  <img src="docs/screenshots/all-drinks.png" width="250" alt="All drinks">
+  <img src="docs/screenshots/print.png" width="250" alt="Print preview">
+</p>
 
-## Was die App kann
+The app speaks **English and German**. It follows your phone's language, and you can switch it in the app under (i).
 
-- **Mix-Set:** die passenden Drinks für das 20er Mix-Set, nach Sorte filterbar
-- **Alle Drinks:** über 80 Drinks zum Auswählen
-- **Eigene Rezepte:** Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch
-- **Druck:** A4-PDF speichern oder direkt drucken, mit Testbogen für die Barcode-Breite
-- **Teilen:** eigene Rezepte per WhatsApp, Signal oder Mail an Freunde schicken
-- Helles und dunkles Design
-- Update-Hinweis in der App: Gibt es eine neue Version, zeigt die App das beim Öffnen an. Ein Tipp auf **Jetzt aktualisieren** lädt und installiert sie.
+## Features
 
-## Installieren
+- **Mix Set:** the drinks made for the 20-pack mix set ([on Amazon.de](https://www.amazon.de/dp/B07Z474WGS)), filterable by spirit
+- **All drinks:** more than 80 capsule flavors to choose from
+- **Favorites:** tap ☆ on a drink to keep it in your own list
+- **My recipes:** set glass, spirits and water, the barcode is generated automatically
+- **Print:** save an A4 PDF or print directly, with a test sheet to calibrate the barcode width and a step-by-step print guide
+- **Scan a lid:** point the camera at a lid. The app tells you whether the barcode is readable and which drink it is
+- **Share:** send your own recipes to friends via WhatsApp, Signal or email
+- Light and dark design
+- Update notice: when a new version is out, the app shows it when you open it. Tapping **Update now** downloads and installs it. Nothing is downloaded or installed without that tap.
 
-1. Auf dem Handy [**die neueste Version**](https://github.com/mirkopp40/kapsel-codes/releases/latest) öffnen und `Pod-Deckel.apk` laden.
-2. Die Datei öffnen und erlauben, dass der Browser Apps installieren darf.
-3. Fragt Google Play Protect nach, **„Zur Prüfung senden“** oder **„Trotzdem installieren“** wählen (Erklärung unten).
-4. Gibt es eine neue Version, erscheint beim Öffnen der App oben ein Hinweis. Auf **Jetzt aktualisieren** tippen. Ohne diesen Tipp wird nichts geladen oder installiert.
+## Install
 
-Ab Android 10.
+1. On your phone, open [**the latest release**](https://github.com/mirkopp40/kapsel-codes/releases/latest) and download `Pod-Deckel.apk`.
+2. Open the file and allow your browser to install apps.
+3. If Google Play Protect asks, choose **"Send for scanning"** or **"Install anyway"** (see below why).
+4. When a new version is available, a notice appears at the top of the app. Tap **Update now**.
 
-## Warum warnt Play Protect?
+Requires Android 10 or newer.
 
-Die App steht nicht im Play Store und installiert ihre Updates selbst: Tippst du auf **Jetzt aktualisieren**, lädt sie die neue Version von dieser GitHub-Seite und installiert sie über die alte. Dieses Verhalten prüft Google bei unbekannten Apps besonders streng, darum kommt die Warnung. Die App selbst tut nichts Verstecktes, und du kannst das hier nachprüfen:
+## Why does Play Protect warn?
 
-- **Der ganze Code ist offen** in diesem Repository. Die Oberfläche steckt in [`index.html`](app/src/main/assets/index.html), der Android-Teil in [`MainActivity.java`](app/src/main/java/io/github/mirkopp40/poddeckel/MainActivity.java).
-- **Jede APK baut GitHub automatisch aus diesem Code** ([Bau-Ablauf](.github/workflows/build.yml), [alle Läufe](https://github.com/mirkopp40/kapsel-codes/actions)). Niemand lädt sie von Hand hoch.
-- **Herkunftsnachweis:** Jede APK trägt einen von GitHub signierten Nachweis, aus welchem Code und welchem Bau sie stammt. Prüfen mit der [GitHub CLI](https://cli.github.com):
+The app is not on the Play Store and installs its own updates: when you tap **Update now**, it downloads the new version from this GitHub page and installs it over the old one. Google checks this kind of behavior very strictly for apps it doesn't know yet, which is why the warning appears. The app does nothing hidden, and you can check that yourself:
+
+- **All the code is open** in this repository. The interface is in [`index.html`](app/src/main/assets/index.html), the Android part in [`MainActivity.java`](app/src/main/java/io/github/mirkopp40/poddeckel/MainActivity.java).
+- **Every APK is built automatically by GitHub from this code** ([build workflow](.github/workflows/build.yml), [all runs](https://github.com/mirkopp40/kapsel-codes/actions)). Nobody uploads them by hand.
+- **Build provenance:** every APK has a GitHub-signed attestation showing which commit and which build run it came from. Verify it with the [GitHub CLI](https://cli.github.com):
   ```
   gh attestation verify Pod-Deckel.apk -R mirkopp40/kapsel-codes
   ```
-- **Prüfsumme (SHA-256)** steht bei jedem Release. Damit lässt sich die Datei zum Beispiel bei [VirusTotal](https://www.virustotal.com) nachschlagen.
+- **Checksum (SHA-256)** is listed with every release, so you can look the file up on [VirusTotal](https://www.virustotal.com), for example.
 
-## Berechtigungen und Daten
+## Permissions and data
 
-| Berechtigung | Wofür |
+| Permission | What for |
 |---|---|
-| Internet | nur um bei GitHub nach einer neuen Version zu schauen und sie zu laden |
-| Apps installieren, Updates ohne Nachfrage | um nach deinem Tipp auf „Jetzt aktualisieren“ die neue Version zu installieren, ohne dass Android zusätzlich nachfragt. Keine anderen Apps. |
-| Mitteilungen | Hinweis „Pod Deckel ist aktualisiert“, falls das Handy den Neustart blockiert |
+| Internet | only to check GitHub for a new version and download it |
+| Install apps, update without asking | after you tap "Update now", to install the new version without an extra Android prompt. No other apps. |
+| Notifications | the notice "Pod Deckel has been updated", in case the phone blocks the automatic restart |
+| Camera | only for "Scan a lid", and only after you allow it. Images are read on the phone and never saved or sent. |
 
-Keine Werbung, kein Tracking, kein Konto. Rezepte und Auswahl bleiben nur auf deinem Handy.
+No ads, no tracking, no account. Your recipes, selections and favorites stay on your phone.
 
-## Selbst bauen
+## Feedback
 
-Android-Projekt mit Gradle (AGP 8.11, compileSdk 36, Java 17). Ein Push auf `main` baut die Release-APK und legt ein GitHub-Release an. Am PC lässt sich die Oberfläche testen, indem man `app/src/main/assets/index.html` im Browser öffnet. PDF-Speichern und Direktdruck gibt es nur in der App.
+Found a bug, a lid that isn't read, or a missing drink? [Open an issue](https://github.com/mirkopp40/kapsel-codes/issues/new/choose). There are short forms for both. English or German is fine.
+
+## Made with AI
+
+This app was built with the help of AI (Claude by Anthropic). Without AI, this app wouldn't exist. I looked for something like it and couldn't find anything. Every line of code is open here, so you can see exactly what it does.
+
+## Build it yourself
+
+Android project with Gradle (AGP 8.11, compileSdk 36, Java 17). A push to `main` builds the release APK and creates a GitHub release. To try the interface on a PC, open `app/src/main/assets/index.html` in a browser. Saving PDFs, direct printing and scanning work best in the app.

@@ -229,6 +229,41 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .lead{color:var(--muted);margin:0 0 16px;max-width:60ch}
 .io{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px 16px;box-shadow:var(--hi)}
 .io[open]{padding-bottom:14px}
+.mixbox{margin:4px 0 6px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px}
+.mixbox p{margin:0;font-size:14px}
+.mixlinks{display:flex;flex-wrap:wrap;gap:4px 8px;margin:2px -10px}
+.mixlinks button{color:var(--accent);font-weight:600}
+/* Kopf-Knöpfe: Scannen und Info */
+.hbtns{display:flex;gap:8px;position:relative;z-index:1;flex:none}
+.top h1{white-space:nowrap}
+@media (max-width:720px){.top{gap:10px}.hbtns{gap:6px}.hbtn{width:40px;height:40px;border-radius:13px}}
+.hbtn{width:44px;height:44px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.hbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Favoriten */
+.area{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px minmax(0,1fr)}
+.area button[data-f=fav]{font-size:18px;padding:0}
+.fav{position:absolute;z-index:2;right:0;top:0;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 35%,transparent);font-size:19px;line-height:1;display:grid;place-items:center}
+.fav[aria-pressed=true]{color:#f2b134}
+.card .fav{right:auto;top:auto;left:0;bottom:0;width:34px;height:34px;font-size:16px}
+.mcard .fav{right:auto;left:2px}
+/* Info-Blatt */
+.seg.lang button{padding:12px 4px;flex-direction:row;justify-content:center}
+.ilinks{display:grid;gap:8px}
+.ilinks button{text-align:left;justify-content:flex-start}
+.phelp ol{margin:10px 0;padding-left:20px;display:grid;gap:8px}
+/* Scanner */
+.scanw{position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden}
+.scanw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanframe{position:absolute;left:8%;right:8%;top:34%;height:20%;border:2px solid rgba(255,255,255,.92);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+.scanframe i{position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:scanpulse 1.6s ease-in-out infinite}
+@keyframes scanpulse{50%{opacity:.25}}
+.scanframe.hit{border-color:var(--accent);box-shadow:0 0 0 100vmax rgba(0,0,0,.5),0 0 0 4px color-mix(in srgb,var(--accent) 45%,transparent)}
+.scantop{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 14px;font-size:17px}
+.scantop>div{display:flex;gap:8px}
+.scanhint{position:absolute;z-index:2;left:20px;right:20px;top:calc(34% - 64px);margin:0;text-align:center;font-weight:600;text-shadow:0 1px 4px #000}
+.scanres{position:absolute;z-index:3;left:12px;right:12px;bottom:14px;background:var(--raised);color:var(--ink);border:1px solid var(--line2);border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);animation:popin .22s var(--ease)}
+.scanres .ok{color:var(--accent);font-weight:600}
+.scanres .btns{display:flex;flex-wrap:wrap;gap:8px}
 .intro{margin:4px 0 12px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:var(--hi)}
 .intro ol{margin:8px 0 12px;padding-left:20px;display:grid;gap:4px}
 .intro li{color:var(--ink)}
@@ -361,66 +396,85 @@ body.lock{overflow:hidden}
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 79 65" aria-hidden="true" id="logo"></svg>
-      <div><h1>Pod Deckel</h1><p>Für das 20er Mix-Set</p></div>
+      <div><h1>Pod Deckel</h1><p id="sub" data-i18n="sub">Für das 20er Mix-Set</p></div>
     </div>
-    <nav class="dnav" aria-label="Bereiche">
-      <button type="button" data-tab="drinks">Drinks</button>
-      <button type="button" data-tab="own">Eigene</button>
-      <button type="button" data-tab="print">Druck<span class="badge" data-badge hidden></span></button>
+    <nav class="dnav" aria-label="Bereiche" data-i18n-aria="navAria">
+      <button type="button" data-tab="drinks"><span data-i18n="tabDrinks">Drinks</span></button>
+      <button type="button" data-tab="own"><span data-i18n="tabOwn">Eigene</span></button>
+      <button type="button" data-tab="print"><span data-i18n="tabPrint">Druck</span><span class="badge" data-badge hidden></span></button>
     </nav>
+    <div class="hbtns">
+      <button type="button" class="hbtn" id="scanbtn" aria-label="Deckel scannen" data-i18n-aria="scanTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8v8M11 8v8M13.5 8v8M16 8v8"/></svg></button>
+      <button type="button" class="hbtn" id="infobtn" aria-label="Info und Einstellungen" data-i18n-aria="infoAria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.2" stroke-width="2.6"/></svg></button>
+    </div>
   </header>
 
-  <div class="upd" id="upd" hidden><div class="updrow"><span id="updtxt"></span><button type="button" class="primary" id="updgo">Jetzt aktualisieren</button><button type="button" class="quiet" id="updx" aria-label="Schließen">✕</button></div><div class="updbar" id="updbar" hidden><i></i></div></div>
+  <div class="upd" id="upd" hidden><div class="updrow"><span id="updtxt"></span><button type="button" class="primary" id="updgo" data-i18n="updGo">Jetzt aktualisieren</button><button type="button" class="quiet" id="updx" aria-label="Schließen" data-i18n-aria="close">✕</button></div><div class="updbar" id="updbar" hidden><i></i></div></div>
 
   <div class="pvbar">
-    <button type="button" id="back">← Zurück</button>
-    <span>Drucken mit Strg+P (Mac: ⌘P), Papier A4, Skalierung 100 %, ohne Ränder anpassen.</span>
+    <button type="button" id="back" data-i18n="back">← Zurück</button>
+    <span data-i18n="pvHelp">Drucken mit Strg+P (Mac: ⌘P), Papier A4, Skalierung 100 %, ohne Ränder anpassen.</span>
   </div>
 
   <!-- Drinks -->
-  <section class="view" id="v-drinks" aria-label="Drinks">
+  <section class="view" id="v-drinks" aria-label="Drinks" data-i18n-aria="tabDrinks">
     <div class="tools">
-      <div class="area" id="area" role="group" aria-label="Bereich"></div>
+      <div class="area" id="area" role="group" aria-label="Bereich" data-i18n-aria="areaAria"></div>
       <div class="srow">
-        <input id="q" type="search" placeholder="Drink suchen" aria-label="Drink suchen" enterkeyhint="search" autocomplete="off">
+        <input id="q" type="search" placeholder="Drink suchen" aria-label="Drink suchen" data-i18n-ph="search" data-i18n-aria="search" enterkeyhint="search" autocomplete="off">
         <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="chips" aria-label="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="flabel">Sorte</span></button>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="Sorte"></div>
+      <div class="chips" id="chips" role="group" aria-label="Sorte" data-i18n-aria="sort"></div>
     </div>
     <div class="intro" id="intro" hidden>
-      <b>So geht's</b>
+      <b data-i18n="introTitle">So geht's</b>
       <ol>
-        <li>Drinks antippen, die du drucken willst. Sie bekommen einen Haken.</li>
-        <li>Unten auf <b>Druck</b> wechseln und <b>Als PDF speichern</b> oder drucken.</li>
-        <li>Deckel ausschneiden und auf die Kapsel kleben.</li>
+        <li data-i18n="intro1">Drinks antippen, die du drucken willst. Sie bekommen einen Haken.</li>
+        <li data-i18n-html="intro2">Unten auf <b>Druck</b> wechseln und <b>Als PDF speichern</b> oder drucken.</li>
+        <li data-i18n="intro3">Deckel ausschneiden und auf die Kapsel kleben.</li>
       </ol>
-      <button type="button" class="primary" id="introok">Verstanden</button>
+      <button type="button" class="primary" id="introok" data-i18n="introOk">Verstanden</button>
     </div>
-    <p class="help" id="mineinfo" style="margin-top:2px">2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.</p>
+    <div class="mixbox" id="mineinfo">
+      <b data-i18n="mixTitle">Für das 20er Mix-Set gedacht</b>
+      <p data-i18n="mixText">Diese Drinks sind auf die Fläschchen aus dem 20er Mix-Set abgestimmt.</p>
+      <p data-i18n="mixDup">Im Pack sind 20 Fläschchen in 15 Sorten, 5 Sorten sind also doppelt. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 14 Drinks.</p>
+      <p class="help" data-i18n="mineInfo">2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.</p>
+      <div class="mixlinks">
+        <button type="button" class="quiet" id="mixbuy" data-i18n="mixBuy">Mix-Set bei Amazon ansehen →</button>
+        <button type="button" class="quiet" id="mixown" data-i18n="mixOwn">Eigenes Rezept anlegen →</button>
+      </div>
+      <p class="help" data-i18n="mixAlt">Nicht erhältlich oder andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.</p>
+    </div>
+    <div class="mixbox" id="allinfo" hidden>
+      <b data-i18n="allTitle">Alle Kapseln für deine Maschine</b>
+      <p data-i18n="allText">Hier findest du die Kapsel-Sorten, die es fertig für die Cocktailmaschine zu kaufen gibt, jede mit ihrem passenden Barcode.</p>
+      <p class="help" data-i18n="allHelp">Ist ein Deckel kaputt, verloren oder nicht mehr lesbar, druckst du ihn hier einfach nach.</p>
+    </div>
     <div class="listhead">
       <span class="help" id="cnt"></span>
-      <div><button type="button" class="quiet" id="all">Alle wählen</button><button type="button" class="quiet" id="none">Keine</button></div>
+      <div><button type="button" class="quiet" id="all" data-i18n="selAll">Alle wählen</button><button type="button" class="quiet" id="none" data-i18n="selNone">Keine</button></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="help" style="margin-top:18px;max-width:70ch">Zwei ältere Versionen (ID 0) sind bei „Alle wählen“ nicht dabei.</p>
+    <p class="help" id="oldnote" style="margin-top:18px;max-width:70ch" data-i18n="oldNote">Zwei ältere Versionen (ID 0) sind bei „Alle wählen“ nicht dabei.</p>
   </section>
 
   <!-- Eigene -->
-  <section class="view" id="v-own" aria-label="Eigene Rezepte" hidden>
+  <section class="view" id="v-own" aria-label="Eigene Rezepte" data-i18n-aria="ownTitle" hidden>
     <div id="own-list">
-      <div class="vhead"><h2>Eigene Rezepte</h2><button type="button" class="primary" id="new">+ Neues Rezept</button></div>
-      <p class="lead">Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch. Mixer und Sirup kommen vorher ins Glas.</p>
+      <div class="vhead"><h2 data-i18n="ownTitle">Eigene Rezepte</h2><button type="button" class="primary" id="new" data-i18n="newBtn">+ Neues Rezept</button></div>
+      <p class="lead" data-i18n="ownLead">Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch. Mixer und Sirup kommen vorher ins Glas.</p>
       <div class="grid" id="ogrid"></div>
       <details class="io">
-        <summary>Sichern und mit Freunden teilen</summary>
-        <p class="help" style="margin-top:8px">„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.</p>
-        <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text"></textarea>
-        <div class="btns"><button type="button" class="primary" id="ioshare">Teilen</button><button type="button" id="ioexp">Kopieren</button><button type="button" id="ioimp">Importieren</button></div>
+        <summary data-i18n="ioSum">Sichern und mit Freunden teilen</summary>
+        <p class="help" style="margin-top:8px" data-i18n="ioHelp">„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.</p>
+        <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text" data-i18n-aria="ioAria"></textarea>
+        <div class="btns"><button type="button" class="primary" id="ioshare" data-i18n="ioShare">Teilen</button><button type="button" id="ioexp" data-i18n="ioExp">Kopieren</button><button type="button" id="ioimp" data-i18n="ioImp">Importieren</button></div>
       </details>
     </div>
 
     <div id="own-edit" hidden>
-      <div class="edhead"><button type="button" id="edback">← Zurück</button><h2 id="edtitle">Neues Rezept</h2></div>
+      <div class="edhead"><button type="button" id="edback" data-i18n="back">← Zurück</button><h2 id="edtitle">Neues Rezept</h2></div>
       <div class="edgrid">
         <div class="edprev">
           <div class="paper" id="edprev"></div>
@@ -428,23 +482,23 @@ body.lock{overflow:hidden}
           <div class="codeline"><span>Barcode</span><span id="edbc"></span></div>
         </div>
         <div class="edform">
-          <label class="fld"><span class="lbl">Name</span><input type="text" id="edname" maxlength="28" placeholder="z. B. Mein Sunset" autocomplete="off"></label>
-          <div class="fld"><span class="lbl">Glas</span><div class="seg" id="edglass" role="group" aria-label="Glas"></div></div>
+          <label class="fld"><span class="lbl" data-i18n="lName">Name</span><input type="text" id="edname" maxlength="28" placeholder="z. B. Mein Sunset" data-i18n-ph="namePh" autocomplete="off"></label>
+          <div class="fld"><span class="lbl" data-i18n="lGlass">Glas</span><div class="seg" id="edglass" role="group" aria-label="Glas" data-i18n-aria="lGlass"></div></div>
           <div class="fld">
-            <span class="lbl">Spirituosen und Menge</span>
+            <span class="lbl" data-i18n="lSpirits">Spirituosen und Menge</span>
             <div class="sprows" id="edsp"></div>
-            <p class="help">Gin und Rum teilen eine Leitung, darum nur eins. Bei vier Spirituosen gilt eine Menge für alle.</p>
+            <p class="help" data-i18n="spHelp">Gin und Rum teilen eine Leitung, darum nur eins. Bei vier Spirituosen gilt eine Menge für alle.</p>
             <p class="warn" id="edwarn" hidden></p>
           </div>
           <div class="fld">
-            <span class="lbl">Wasser</span>
-            <div class="waterrow"><span class="n">Wasser</span><input type="range" id="edwater" min="0" max="31" step="1" aria-label="Wasser Stufe"><output id="edwout"></output></div>
+            <span class="lbl" data-i18n="water">Wasser</span>
+            <div class="waterrow"><span class="n" data-i18n="water">Wasser</span><input type="range" id="edwater" min="0" max="31" step="1" aria-label="Wasser Stufe" data-i18n-aria="waterAria"><output id="edwout"></output></div>
           </div>
-          <label class="fld"><span class="lbl">Vorher ins Glas (optional)</span><input type="text" id="ednote" maxlength="50" placeholder="z. B. 2 cl Zuckersirup, Limettensaft" autocomplete="off"><span class="help">Steht klein unter dem Glas. Die Maschine liest es nicht.</span></label>
-          <label class="fld"><span class="lbl">Werte von einem Drink übernehmen</span><select id="edtpl"></select></label>
+          <label class="fld"><span class="lbl" data-i18n="lNote">Vorher ins Glas (optional)</span><input type="text" id="ednote" maxlength="50" placeholder="z. B. 2 cl Zuckersirup, Limettensaft" data-i18n-ph="notePh" autocomplete="off"><span class="help" data-i18n="noteHelp">Steht klein unter dem Glas. Die Maschine liest es nicht.</span></label>
+          <label class="fld"><span class="lbl" data-i18n="lTpl">Werte von einem Drink übernehmen</span><select id="edtpl"></select></label>
           <div class="edbar">
-            <button type="button" class="danger" id="eddel" hidden>Löschen</button>
-            <button type="button" class="primary" id="edsave">Speichern</button>
+            <button type="button" class="danger" id="eddel" hidden data-i18n="del">Löschen</button>
+            <button type="button" class="primary" id="edsave" data-i18n="save">Speichern</button>
           </div>
         </div>
       </div>
@@ -452,7 +506,7 @@ body.lock{overflow:hidden}
   </section>
 
   <!-- Druck -->
-  <section class="view" id="v-print" aria-label="Druck" hidden>
+  <section class="view" id="v-print" aria-label="Druck" data-i18n-aria="tabPrint" hidden>
     <div class="pgrid">
       <div class="pmain">
         <div class="nopv">
@@ -464,40 +518,49 @@ body.lock{overflow:hidden}
       <div class="pcol nopv">
         <div class="pset">
           <div class="fld">
-            <span class="lbl">Kopien je Drink</span>
-            <div class="step"><button type="button" id="cm" aria-label="Weniger">−</button><input id="copies" inputmode="numeric" aria-label="Kopien je Drink"><button type="button" id="cp" aria-label="Mehr">+</button></div>
+            <span class="lbl" data-i18n="lCopies">Kopien je Drink</span>
+            <div class="step"><button type="button" id="cm" aria-label="Weniger" data-i18n-aria="less">−</button><input id="copies" inputmode="numeric" aria-label="Kopien je Drink" data-i18n-aria="lCopies"><button type="button" id="cp" aria-label="Mehr" data-i18n-aria="more">+</button></div>
           </div>
-          <label class="sw2">Schnittlinie mitdrucken<input id="cuts" type="checkbox"></label>
-          <label class="sw2">Testbogen für die Balkenbreite<input id="test" type="checkbox"></label>
+          <label class="sw2"><span data-i18n="cuts">Schnittlinie mitdrucken</span><input id="cuts" type="checkbox"></label>
+          <label class="sw2"><span data-i18n="test">Testbogen für die Balkenbreite</span><input id="test" type="checkbox"></label>
           <div class="fld" id="testbox" hidden>
-            <p class="help">Druckt den ersten Drink 8 Mal mit anderer Balkenbreite. Beste Breite danach hier einstellen.</p>
-            <label class="lbl" for="unit">Balkenbreite (eine Einheit)</label>
+            <p class="help" data-i18n="testHelp">Druckt den ersten Drink 8 Mal mit anderer Balkenbreite. Beste Breite danach hier einstellen.</p>
+            <label class="lbl" for="unit" data-i18n="unitLbl">Balkenbreite (eine Einheit)</label>
             <select id="unit"></select>
           </div>
         </div>
         <div class="actions">
-          <button type="button" class="primary" id="pdf" hidden>Als PDF speichern</button>
-          <button type="button" id="prt" hidden>Direkt drucken</button>
-          <button type="button" id="png">Als Bilder zum Speichern (A4)</button>
-          <button type="button" id="pv">Druckansicht öffnen</button>
-          <p class="help">Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.</p>
+          <button type="button" class="primary" id="pdf" hidden data-i18n="pdf">Als PDF speichern</button>
+          <button type="button" id="prt" hidden data-i18n="prt">Direkt drucken</button>
+          <button type="button" id="png" data-i18n="png">Als Bilder zum Speichern (A4)</button>
+          <button type="button" id="pv" data-i18n="pv">Druckansicht öffnen</button>
+          <p class="help" data-i18n="printHelp">Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.</p>
         </div>
+        <details class="io phelp" id="phelp">
+          <summary data-i18n="phTitle">So druckst du richtig</summary>
+          <ol>
+            <li data-i18n-html="ph2"></li>
+            <li data-i18n-html="ph4"></li>
+            <li data-i18n-html="ph5"></li>
+          </ol>
+          <p class="help" data-i18n-html="ph6"></p>
+        </details>
       </div>
     </div>
     <div class="pngs nopv" id="pngs" hidden></div>
-    <div class="prevhead nopv"><h2>Vorschau der Bögen</h2><p id="info"></p></div>
+    <div class="prevhead nopv"><h2 data-i18n="prevTitle">Vorschau der Bögen</h2><p id="info"></p></div>
   </section>
 
-  <nav class="tabbar" aria-label="Bereiche">
-    <button type="button" data-tab="drinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13l-1.6 15.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M6.4 11h11.2"/></svg>Drinks</button>
-    <button type="button" data-tab="own"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/></svg>Eigene</button>
-    <button type="button" data-tab="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5v-7h14v7h-2"/><path d="M7 14h10v6H7z"/></svg>Druck<span class="badge" data-badge hidden></span></button>
+  <nav class="tabbar" aria-label="Bereiche" data-i18n-aria="navAria">
+    <button type="button" data-tab="drinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13l-1.6 15.2a1 1 0 0 1-1 .8H8.1a1 1 0 0 1-1-.8z"/><path d="M6.4 11h11.2"/></svg><span data-i18n="tabDrinks">Drinks</span></button>
+    <button type="button" data-tab="own"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/></svg><span data-i18n="tabOwn">Eigene</span></button>
+    <button type="button" data-tab="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5v-7h14v7h-2"/><path d="M7 14h10v6H7z"/></svg><span data-i18n="tabPrint">Druck</span><span class="badge" data-badge hidden></span></button>
   </nav>
 </div>
 
 <div class="shw" id="shw" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shname">
-    <button type="button" class="x" id="shx" aria-label="Schließen">✕</button>
+    <button type="button" class="x" id="shx" aria-label="Schließen" data-i18n-aria="close">✕</button>
     <div class="paper" id="shlid"></div>
     <div class="shhead"><div class="shart" id="shart"></div><div><h2 id="shname"></h2><p class="help" id="shsub" style="margin-top:4px"></p></div></div>
     <div class="rows" id="shrows"></div>
@@ -505,8 +568,39 @@ body.lock{overflow:hidden}
     <div class="btns">
       <button type="button" class="primary" id="shadd"></button>
       <button type="button" id="shalt"></button>
+      <button type="button" id="shfav"></button>
     </div>
   </div>
+</div>
+<div class="shw" id="infow" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infot">
+    <button type="button" class="x" id="infox" aria-label="Schließen" data-i18n-aria="close">✕</button>
+    <div><h2 id="infot">Pod Deckel</h2><p class="help" id="infover" style="margin-top:4px"></p></div>
+    <div class="fld"><span class="lbl" data-i18n="langLbl">Sprache</span>
+      <div class="seg lang" id="langseg" role="group" aria-label="Sprache" data-i18n-aria="langLbl">
+        <button type="button" data-lang="auto" data-i18n="langAuto">Wie Handy</button><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button>
+      </div>
+    </div>
+    <div class="ilinks">
+      <button type="button" id="iscan" data-i18n="scanTitle">Deckel scannen</button>
+      <button type="button" id="iprint" data-i18n="phTitle">So druckst du richtig</button>
+      <button type="button" id="igh" data-i18n="infoGh">Code und Versionen auf GitHub</button>
+      <button type="button" id="ibug" data-i18n="infoBug">Fehler melden oder Drink vorschlagen</button>
+    </div>
+    <p class="help" data-i18n="infoPriv">Keine Werbung, kein Tracking, kein Konto. Rezepte, Auswahl und Favoriten bleiben auf deinem Handy.</p>
+    <p class="help" data-i18n="infoLegal">Inoffizielles Hobbyprojekt, nicht mit dem Hersteller der Maschine verbunden. Alle Marken gehören ihren Inhabern.</p>
+  </div>
+</div>
+<div class="scanw" id="scanw" hidden role="dialog" aria-modal="true" aria-labelledby="scant">
+  <video id="scanv" playsinline muted></video>
+  <div class="scanframe" aria-hidden="true"><i></i></div>
+  <div class="scantop">
+    <b id="scant" data-i18n="scanTitle">Deckel scannen</b>
+    <div><button type="button" class="hbtn" id="scanlight" hidden data-i18n-aria="scanLight" aria-label="Licht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6h3l-7 12 1-8H8z"/></svg></button>
+    <button type="button" class="hbtn" id="scanx" aria-label="Schließen" data-i18n-aria="close">✕</button></div>
+  </div>
+  <p class="scanhint" id="scanhint"></p>
+  <div class="scanres" id="scanres" hidden></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -669,9 +763,193 @@ const DRINKS=[
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const de=(n,f=1)=>n.toLocaleString("de-DE",{maximumFractionDigits:f});
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ---------- Sprache: Deutsch, wenn das Gerät auf Deutsch steht, sonst Englisch (Test: ?lang=en / ?lang=de) ---------- */
+const LANG=(()=>{
+  let q=null; try{q=new URLSearchParams(location.search).get("lang")}catch(e){}
+  if(q==="de"||q==="en") return q;
+  const pick=lsGet("poddeckel-lang"); if(pick==="de"||pick==="en") return pick;
+  const l=String(navigator.language||(navigator.languages&&navigator.languages[0])||"").toLowerCase();
+  return l.startsWith("de")?"de":"en";
+})();
+document.documentElement.lang=LANG;
+const de=(n,f=1)=>n.toLocaleString(LANG==="de"?"de-DE":"en-US",{maximumFractionDigits:f});
+const T={
+de:{
+  sub:"Für das 20er Mix-Set", ver:"Für das 20er Mix-Set · Version {v}", navAria:"Bereiche",
+  tabDrinks:"Drinks", tabOwn:"Eigene", tabPrint:"Druck",
+  updGo:"Jetzt aktualisieren", close:"Schließen", back:"← Zurück",
+  pvHelp:"Drucken mit Strg+P (Mac: ⌘P), Papier A4, Skalierung 100 %, ohne Ränder anpassen.",
+  areaAria:"Bereich", search:"Drink suchen", sort:"Sorte", sortAria:"Sorte: {s}", allSorts:"Alle Sorten",
+  areaMine:"Mix-Set", areaAll:"Alle Drinks", areaSel:"Gewählt",
+  introTitle:"So geht's", intro1:"Drinks antippen, die du drucken willst. Sie bekommen einen Haken.",
+  intro2:"Unten auf <b>Druck</b> wechseln und <b>Als PDF speichern</b> oder drucken.",
+  intro3:"Deckel ausschneiden und auf die Kapsel kleben.", introOk:"Verstanden",
+  mineInfo:"2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.",
+  mixTitle:"Für das 20er Mix-Set gedacht", mixText:"Diese Drinks sind auf die Fläschchen aus dem 20er Mix-Set abgestimmt.",
+  mixDup:"Im Pack sind 20 Fläschchen in 15 Sorten, 5 Sorten sind also doppelt. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 14 Drinks.",
+  mixBuy:"Mix-Set bei Amazon ansehen →", mixOwn:"Eigenes Rezept anlegen →",
+  mixAlt:"Nicht erhältlich oder andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.",
+  scanTitle:"Deckel scannen", infoAria:"Info und Einstellungen", scanLight:"Licht",
+  scanHint:"Barcode waagerecht in den Rahmen halten, etwa 10 cm Abstand.",
+  scanNoCam:"Kamera nicht verfügbar.", scanDenied:"Ohne Kamera-Erlaubnis geht das Scannen nicht.",
+  scanOk:"✓ Barcode lesbar", scanUnknown:"Kein bekannter Drink", scanCode:"Code {c} · {g} · {s}", scanNoSp:"ohne Spirituose",
+  scanAdd:"Zum Druck hinzufügen", scanRm:"Aus dem Druck nehmen", scanOpen:"Details", scanSave:"Als eigenes Rezept übernehmen", scanName:"Gescannter Drink",
+  langLbl:"Sprache", langAuto:"Wie Handy", infoGh:"Code und Versionen auf GitHub", infoBug:"Fehler melden oder Drink vorschlagen",
+  infoPriv:"Keine Werbung, kein Tracking, kein Konto. Rezepte, Auswahl und Favoriten bleiben auf deinem Handy.",
+  infoLegal:"Inoffizielles Hobbyprojekt, nicht mit dem Hersteller der Maschine verbunden. Alle Marken gehören ihren Inhabern.",
+  infoVer:"Version {v}", infoWeb:"Vorschau im Browser",
+  areaFav:"Favoriten", favOn:"Gemerkt. Alle Favoriten findest du oben unter ★.", favOff:"Nicht mehr gemerkt.",
+  favAdd:"{n} merken", favRm:"{n} nicht mehr merken", favEmptyT:"Noch keine Favoriten", favEmptyD:"Tippe bei einem Drink auf ☆, dann landet er hier.",
+  shFav:"☆ Merken", shUnfav:"★ Gemerkt",
+  phTitle:"So druckst du richtig",
+  ph2:"<b>Immer in Originalgröße:</b> Papier A4, Skalierung 100 % bzw. „Tatsächliche Größe“. Nie „An Seite anpassen“, sonst stimmt der Barcode nicht.",
+  ph4:"<b>Sauber drucken:</b> beste Qualität, schwarz, auf weißem Papier oder Etikettenpapier. Blasse oder verschmierte Balken werden oft nicht gelesen.",
+  ph5:"<b>Ausschneiden und aufkleben:</b> an der grauen Linie entlang schneiden, glatt aufkleben, den Barcode nicht knicken.",
+  ph6:"Prüfen ohne Maschine: Mit <b>Deckel scannen</b> (Knopf oben) siehst du, ob ein gedruckter Barcode lesbar ist. Die Maschine kann trotzdem strenger sein.",
+  allTitle:"Alle Kapseln für deine Maschine", allText:"Hier findest du die Kapsel-Sorten, die es fertig für die Cocktailmaschine zu kaufen gibt, jede mit ihrem passenden Barcode.",
+  allHelp:"Ist ein Deckel kaputt, verloren oder nicht mehr lesbar, druckst du ihn hier einfach nach.",
+  selAll:"Alle wählen", selNone:"Keine", oldNote:"Zwei ältere Versionen (ID 0) sind bei „Alle wählen“ nicht dabei.",
+  ownTitle:"Eigene Rezepte", newBtn:"+ Neues Rezept",
+  ownLead:"Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch. Mixer und Sirup kommen vorher ins Glas.",
+  ioSum:"Sichern und mit Freunden teilen",
+  ioHelp:"„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.",
+  ioAria:"Rezepte als Text", ioShare:"Teilen", ioExp:"Kopieren", ioImp:"Importieren",
+  edNew:"Neues Rezept", edEdit:"Rezept bearbeiten",
+  lName:"Name", namePh:"z. B. Mein Sunset", lGlass:"Glas", lSpirits:"Spirituosen und Menge",
+  spHelp:"Gin und Rum teilen eine Leitung, darum nur eins. Bei vier Spirituosen gilt eine Menge für alle.",
+  water:"Wasser", waterAria:"Wasser Stufe", lNote:"Vorher ins Glas (optional)", notePh:"z. B. 2 cl Zuckersirup, Limettensaft",
+  noteHelp:"Steht klein unter dem Glas. Die Maschine liest es nicht.", lTpl:"Werte von einem Drink übernehmen",
+  del:"Löschen", delSure:"Wirklich löschen?", save:"Speichern",
+  lCopies:"Kopien je Drink", less:"Weniger", more:"Mehr", cuts:"Schnittlinie mitdrucken", test:"Testbogen für die Balkenbreite",
+  testHelp:"Druckt den ersten Drink 8 Mal mit anderer Balkenbreite. Beste Breite danach hier einstellen.",
+  unitLbl:"Balkenbreite (eine Einheit)", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
+  png:"Als Bilder zum Speichern (A4)", pv:"Druckansicht öffnen",
+  printHelp:"Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.", prevTitle:"Vorschau der Bögen",
+  waterOnly:"nur Wasser", lidAria:"Deckel {n}", mixNote:"2 Fläschchen vorher ins Glas",
+  kind1:"genau", kind0:"ähnlich", kind2:"Vorlage", myDrink:"Eigener Drink", mineSuffix:" (eigen)",
+  details:"{n} Details", tickAdd:"{n} zum Druck hinzufügen", tickRm:"{n} zum Druck entfernen", older:"ältere Version",
+  emptyT:"Nichts gefunden", emptyD:"Suche oder Filter ändern.",
+  cntSet:"{n} Drinks im Set", cntAll:"{n} Drinks", cntOf:"{a} von {b}",
+  ownRecipe:"eigenes Rezept", olderId:"ältere Version (Drink-ID 0)", model:"Vorbild: {b} ({k})", level:"Stufe {n}",
+  onLid:"Auf dem Deckel: „{t}“", shRm:"Aus dem Druck entfernen", shAdd:"Zum Druck hinzufügen", shEdit:"Bearbeiten", shTpl:"Als Vorlage nutzen",
+  ownEmptyT:"Noch keine eigenen Rezepte", ownEmptyD:"Hier landen deine Mischungen.", ownFirst:"+ Erstes Rezept anlegen",
+  spAmt:"{s} Menge", noTpl:"Keine Vorlage", noSpirit:"Keine Spirituose gewählt: Die Maschine gibt nur Wasser aus.",
+  ginOff:"Gin und Rum teilen sich eine Leitung. Gin wurde ausgeschaltet.", rumOff:"Gin und Rum teilen sich eine Leitung. Rum wurde ausgeschaltet.",
+  saved:"Gespeichert", savedAdded:"Gespeichert und zum Druck hinzugefügt", deleted:"Rezept gelöscht", copied:"Text kopiert",
+  noShare:"Noch keine eigenen Rezepte zum Teilen.",
+  shareMsg:v=>"Pod Deckel: "+v.n+" Rezept"+(v.n===1?"":"e")+" zum Importieren",
+  noRecipes:"Der geteilte Text enthält keine Rezepte.", received:"Rezepte empfangen. Tippe auf Importieren.",
+  imported:v=>v.n+" Rezept"+(v.n===1?"":"e")+" übernommen", invalid:"Der Text ist kein gültiger Export.",
+  testLabel:"Einheit {u} mm = {w} mm breit",
+  sumTxt:v=>(v.test?"Testdeckel":"Deckel")+" auf "+v.np+" Seite"+(v.np===1?"":"n")+" A4"+(v.items&&!v.test?"<br>"+v.items+" Drink"+(v.items===1?"":"s")+" × "+v.copies:""),
+  rm:"{n} entfernen", printEmptyT:"Noch nichts gewählt", printEmptyD:"Wähle Drinks zum Drucken aus.", toDrinks:"Zu den Drinks",
+  infoTest:"Testbogen: Balkenbreite von {a} bis {b} mm", info:"Barcode {w} × {h} mm im Kasten {bw} × {bh} mm",
+  unitOpt:"{u} mm · Barcode {w} mm breit", pdfName:"Pod-Deckel.pdf", pdfNameTest:"Pod-Deckel-Testbogen.pdf",
+  canceled:"Abgebrochen", saveFail:"Speichern nicht möglich",
+  pngTitle:"Bilder zum Speichern", pngNone:"Wähle zuerst mindestens einen Drink.", pngWait:"Wird erzeugt …",
+  pngHelp:"Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf A4, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.",
+  pngAlt:"Bogen Seite {i}", pngCap:"Seite {i} von {n} · {w} × {h} Pixel, 300 dpi, A4",
+  pngFail:"Die Bilder konnten in diesem Browser nicht erzeugt werden. Nutze die Druckansicht.",
+  updLoad:"Lade Update … {p} %", updInstall:"Wird installiert … Die App startet gleich neu.",
+  updConfirm:"Bitte die Android-Abfrage mit „Aktualisieren“ bestätigen.", updDone:"Fertig. Die App startet neu.",
+  updFail:"Update fehlgeschlagen.", updRetry:"Nochmal versuchen", updNew:"Neue Version {v} ist da."
+},
+en:{
+  sub:"For the 20-pack Mix Set", ver:"For the 20-pack Mix Set · Version {v}", navAria:"Sections",
+  tabDrinks:"Drinks", tabOwn:"My recipes", tabPrint:"Print",
+  updGo:"Update now", close:"Close", back:"← Back",
+  pvHelp:"Print with Ctrl+P (Mac: ⌘P): A4 paper, 100% scale, don't fit to page.",
+  areaAria:"List", search:"Search drinks", sort:"Spirit", sortAria:"Spirit: {s}", allSorts:"All spirits",
+  areaMine:"Mix Set", areaAll:"All drinks", areaSel:"Selected",
+  introTitle:"How it works", intro1:"Tap the drinks you want to print. They get a check mark.",
+  intro2:"Switch to <b>Print</b> at the bottom, then save as PDF or print.",
+  intro3:"Cut out the lids and stick them on the capsules.", introOk:"Got it",
+  mineInfo:"Pour the 2 mini bottles for your drink into the glass, then start the machine.",
+  mixTitle:"Made for the 20-pack Mix Set", mixText:"These drinks are matched to the mini bottles in the 20-pack Mix Set.",
+  mixDup:"The pack has 20 mini bottles in 15 flavors, so 5 flavors come twice. The Peach Bellini is a champagne topper, so you'll find 14 drinks here.",
+  mixBuy:"See the Mix Set on Amazon →", mixOwn:"Create your own recipe →",
+  mixAlt:"Not available or different bottles? Create your own recipes under \u201cMy recipes\u201d.",
+  scanTitle:"Scan a lid", infoAria:"Info and settings", scanLight:"Light",
+  scanHint:"Hold the barcode level inside the frame, about 10 cm away.",
+  scanNoCam:"Camera not available.", scanDenied:"Scanning needs camera permission.",
+  scanOk:"✓ Barcode readable", scanUnknown:"Not a known drink", scanCode:"Code {c} · {g} · {s}", scanNoSp:"no spirit",
+  scanAdd:"Add to print", scanRm:"Remove from print", scanOpen:"Details", scanSave:"Save as my recipe", scanName:"Scanned drink",
+  langLbl:"Language", langAuto:"Like phone", infoGh:"Code and versions on GitHub", infoBug:"Report a bug or suggest a drink",
+  infoPriv:"No ads, no tracking, no account. Your recipes, selections and favorites stay on your phone.",
+  infoLegal:"Unofficial hobby project, not affiliated with the machine's manufacturer. All trademarks belong to their owners.",
+  infoVer:"Version {v}", infoWeb:"Browser preview",
+  areaFav:"Favorites", favOn:"Saved. Find all favorites under ★ at the top.", favOff:"Removed from favorites.",
+  favAdd:"Add {n} to favorites", favRm:"Remove {n} from favorites", favEmptyT:"No favorites yet", favEmptyD:"Tap ☆ on a drink to collect it here.",
+  shFav:"☆ Favorite", shUnfav:"★ Favorite",
+  phTitle:"How to print correctly",
+  ph2:"<b>Always print at actual size:</b> A4 paper, 100% scale or \u201cActual size\u201d. Never \u201cFit to page\u201d, or the barcode will be off.",
+  ph4:"<b>Print cleanly:</b> best quality, black, on white paper or label paper. Faint or smudged bars often can't be read.",
+  ph5:"<b>Cut and stick:</b> cut along the gray line, stick it on flat, and don't bend the barcode.",
+  ph6:"Check without the machine: <b>Scan a lid</b> (button at the top) tells you whether a printed barcode is readable. The machine may still be stricter.",
+  allTitle:"Every capsule for your machine", allText:"These are the capsule flavors you can buy ready-made for the cocktail machine, each with its matching barcode.",
+  allHelp:"If a lid is damaged, lost or no longer readable, just print a new one here.",
+  selAll:"Select all", selNone:"None", oldNote:"Two older versions (ID 0) aren't included in “Select all”.",
+  ownTitle:"My recipes", newBtn:"+ New recipe",
+  ownLead:"Set the glass, spirits and water, and the barcode is created automatically. Mixers and syrup go into the glass first.",
+  ioSum:"Back up and share with friends",
+  ioHelp:"“Share” sends your recipes via WhatsApp, Signal or email. On the other phone, long-press the message, choose “Share”, then “Pod Deckel”, and tap Import. Or paste the text here.",
+  ioAria:"Recipes as text", ioShare:"Share", ioExp:"Copy", ioImp:"Import",
+  edNew:"New recipe", edEdit:"Edit recipe",
+  lName:"Name", namePh:"e.g. My Sunset", lGlass:"Glass", lSpirits:"Spirits and amount",
+  spHelp:"Gin and rum share one line, so pick only one. With four spirits, one amount applies to all.",
+  water:"Water", waterAria:"Water level", lNote:"Add to the glass first (optional)", notePh:"e.g. 2 cl simple syrup, lime juice",
+  noteHelp:"Printed small below the glass. The machine doesn't read it.", lTpl:"Copy values from a drink",
+  del:"Delete", delSure:"Really delete?", save:"Save",
+  lCopies:"Copies per drink", less:"Fewer", more:"More", cuts:"Print cut lines", test:"Test sheet for bar width",
+  testHelp:"Prints the first drink 8 times with different bar widths. Then set the best width here.",
+  unitLbl:"Bar width (one unit)", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
+  png:"Save as images (A4)", pv:"Open print view",
+  printHelp:"Always print at 100% or “Actual size”, never “Fit to page”.", prevTitle:"Sheet preview",
+  waterOnly:"water only", lidAria:"Lid {n}", mixNote:"Pour 2 mini bottles in first",
+  kind1:"exact", kind0:"similar", kind2:"template", myDrink:"My drink", mineSuffix:" (custom)",
+  details:"{n} details", tickAdd:"Add {n} to print", tickRm:"Remove {n} from print", older:"older version",
+  emptyT:"Nothing found", emptyD:"Try a different search or filter.",
+  cntSet:"{n} drinks in the set", cntAll:"{n} drinks", cntOf:"{a} of {b}",
+  ownRecipe:"my recipe", olderId:"older version (drink ID 0)", model:"Based on: {b} ({k})", level:"Level {n}",
+  onLid:"On the lid: “{t}”", shRm:"Remove from print", shAdd:"Add to print", shEdit:"Edit", shTpl:"Use as template",
+  ownEmptyT:"No recipes yet", ownEmptyD:"Your own mixes will show up here.", ownFirst:"+ Create your first recipe",
+  spAmt:"{s} amount", noTpl:"No template", noSpirit:"No spirit selected: the machine will only pour water.",
+  ginOff:"Gin and rum share one line. Gin was turned off.", rumOff:"Gin and rum share one line. Rum was turned off.",
+  saved:"Saved", savedAdded:"Saved and added to print", deleted:"Recipe deleted", copied:"Text copied",
+  noShare:"No recipes to share yet.",
+  shareMsg:v=>"Pod Deckel: "+v.n+" recipe"+(v.n===1?"":"s")+" to import",
+  noRecipes:"The shared text doesn't contain any recipes.", received:"Recipes received. Tap Import.",
+  imported:v=>v.n+" recipe"+(v.n===1?"":"s")+" imported", invalid:"This text isn't a valid export.",
+  testLabel:"Unit {u} mm = {w} mm wide",
+  sumTxt:v=>(v.test?"test lid":"lid")+(v.n===1?"":"s")+" on "+v.np+" A4 page"+(v.np===1?"":"s")+(v.items&&!v.test?"<br>"+v.items+" drink"+(v.items===1?"":"s")+" × "+v.copies:""),
+  rm:"Remove {n}", printEmptyT:"Nothing selected yet", printEmptyD:"Pick some drinks to print.", toDrinks:"Go to drinks",
+  infoTest:"Test sheet: bar width from {a} to {b} mm", info:"Barcode {w} × {h} mm in a {bw} × {bh} mm box",
+  unitOpt:"{u} mm · barcode {w} mm wide", pdfName:"Pod-Lids.pdf", pdfNameTest:"Pod-Lids-test-sheet.pdf",
+  canceled:"Canceled", saveFail:"Couldn't save",
+  pngTitle:"Images to save", pngNone:"Pick at least one drink first.", pngWait:"Creating …",
+  pngHelp:"Right-click an image and choose “Save image” (on a phone: press and hold). Print at actual size on A4, not “Fit to page”. The PDF is more precise if it's offered to you.",
+  pngAlt:"Sheet page {i}", pngCap:"Page {i} of {n} · {w} × {h} pixels, 300 dpi, A4",
+  pngFail:"The images couldn't be created in this browser. Use the print view instead.",
+  updLoad:"Downloading update … {p}%", updInstall:"Installing … The app will restart shortly.",
+  updConfirm:"Please confirm the Android prompt with “Update”.", updDone:"Done. The app is restarting.",
+  updFail:"Update failed.", updRetry:"Try again", updNew:"Version {v} is available."
+}};
+function t(k,v){
+  const s=k in T[LANG]?T[LANG][k]:(k in T.de?T.de[k]:k);
+  if(typeof s==="function") return s(v||{});
+  return v?s.replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s;
+}
+function applyI18n(){
+  document.title="Pod Deckel";
+  $$("[data-i18n]").forEach(e=>{e.textContent=t(e.dataset.i18n)});
+  $$("[data-i18n-html]").forEach(e=>{e.innerHTML=t(e.dataset.i18nHtml)});
+  $$("[data-i18n-ph]").forEach(e=>{e.placeholder=t(e.dataset.i18nPh)});
+  $$("[data-i18n-aria]").forEach(e=>{e.setAttribute("aria-label",t(e.dataset.i18nAria))});
+}
+applyI18n();
 const UNITS=[0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23];
 const SPK=["gin","rum","vodka","tequila","whiskey"], SPN=["Gin","Rum","Vodka","Tequila","Whiskey"];
 const GLASS=["Lowball","Highball","Shaker"];
@@ -711,7 +989,7 @@ function toRecipe(code){
   on.forEach((k,i)=>{sp[k]={on:true,amt:on.length>3?a[0]:a[i]}});
   return {glass:Math.min(2,(code>>>1)&3),water:(code>>>3)&31,sp};
 }
-const spText=r=>{const on=SPK.filter(k=>r.sp[k].on);return on.map(k=>SPN[SPK.indexOf(k)]+(on.length>3?"":" "+r.sp[k].amt)).join(" + ")||"nur Wasser"};
+const spText=r=>{const on=SPK.filter(k=>r.sp[k].on);return on.map(k=>SPN[SPK.indexOf(k)]+(on.length>3?"":" "+r.sp[k].amt)).join(" + ")||t("waterOnly")};
 
 /* ---------- Texte auf dem Deckel ---------- */
 const mctx=document.createElement("canvas").getContext("2d");
@@ -774,7 +1052,7 @@ function lidSvg(it,u,cut){
   const m=lidModel(it,FONT_SCREEN);
   const T=o=>'<text x="'+o.x.toFixed(3)+'" y="'+o.y.toFixed(3)+'" font-size="'+o.fs.toFixed(3)+'" textLength="'+o.total.toFixed(3)+'" lengthAdjust="spacing">'+esc(o.t)+'</text>';
   const bx=BOX.cx-BOX.w/2+BOX.line/2, by=BOX.cy-BOX.h/2+BOX.line/2;
-  return '<svg viewBox="0 0 '+LID_W+' '+LID_H+'" role="img" aria-label="Deckel '+esc(it.name)+'" xmlns="http://www.w3.org/2000/svg">'+
+  return '<svg viewBox="0 0 '+LID_W+' '+LID_H+'" role="img" aria-label="'+esc(t("lidAria",{n:it.name}))+'" xmlns="http://www.w3.org/2000/svg">'+
     '<path d="'+LID_D+'" fill="#fff" stroke="'+(cut?'#8a8a8a':'none')+'" stroke-width=".18"/>'+
     '<g font-family="Inter, Arial, sans-serif" font-weight="600" fill="#111">'+T(m.nm)+T(m.gt)+m.notes.map(T).join("")+'</g>'+
     '<path d="'+polyD(m.icon)+'" fill="#111"/>'+
@@ -789,10 +1067,10 @@ const COSMO="d364962861";
 /* Mixer-Set: Sorte, Vorbild-Drink, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
 const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Snagria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
 const MIXCOL=["#e8913a","#a8d63c","#f2b134","#7fcf4a","#ff8a4c","#f3dfa0","#2bb5e8","#5fcf86","#c3de48","#b3263e","#e03a6e","#ead36a","#d9a05b","#ff7a9a"];
-const MX=MIXMAP.map(([n,b,t],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:t===2?d.code%4194304:d.code,glass:d.glass,note:"2 Fläschchen vorher ins Glas",custom:false,sp:d.sp,mix:true,base:b,kind:t,color:MIXCOL[i]}});
-const kindTxt=t=>t===1?"genau":t===0?"ähnlich":"Vorlage";
+const MX=MIXMAP.map(([n,b,kd],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:kd===2?d.code%4194304:d.code,glass:d.glass,note:t("mixNote"),custom:false,sp:d.sp,mix:true,base:b,kind:kd,color:MIXCOL[i]}});
+const kindTxt=k=>t("kind"+(k===1?1:k===0?0:2));
 let RECIPES=[];
-const mkCustom=r=>({key:"c"+r.id,name:r.name||"Eigener Drink",code:encode(r),glass:GLASS[r.glass],note:r.note||"",custom:true,sp:spText(r),r});
+const mkCustom=r=>({key:"c"+r.id,name:r.name||t("myDrink"),code:encode(r),glass:GLASS[r.glass],note:r.note||"",custom:true,sp:spText(r),r});
 const allItems=()=>[...MX,...DR,...RECIPES.map(mkCustom)];
 const byKey=k=>allItems().find(i=>i.key===k);
 const KEY="bartesian-state-v4", RKEY="bartesian-rezepte-v1";
@@ -801,7 +1079,7 @@ function cleanRecipe(r){
   if(!r||typeof r!=="object") return null;
   const sp={}; SPK.forEach(k=>{const s=(r.sp&&r.sp[k])||{};sp[k]={on:!!s.on,amt:Math.min(7,Math.max(0,Math.round(+s.amt)||0))}});
   if(sp.gin.on&&sp.rum.on) sp.rum.on=false;
-  return {id:String(r.id||"").replace(/[^a-z0-9]/gi,"").slice(0,16)||uid(),name:String(r.name||"").trim().slice(0,28)||"Eigener Drink",
+  return {id:String(r.id||"").replace(/[^a-z0-9]/gi,"").slice(0,16)||uid(),name:String(r.name||"").trim().slice(0,28)||t("myDrink"),
     glass:Math.min(2,Math.max(0,Math.round(+r.glass)||0)),water:Math.min(31,Math.max(0,Math.round(+r.water)||0)),sp,note:String(r.note||"").trim().slice(0,50)};
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -842,20 +1120,28 @@ function updateBadge(){
 
 /* ---------- Drinks ---------- */
 /* Bereich (welche Liste) und Sorte (Filter innerhalb der Liste) sind getrennt */
-const AREAS=[["mine","Mix-Set"],["all","Alle Drinks"],["sel","Gewählt"]];
-const SORTS=[["","Alle Sorten",null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
-const inArea=i=>S.f!=="sel"||S.sel.has(i.key);
+/* Favoriten: eigene Liste (Stern), gespeichert nur auf dem Gerät */
+const FKEY="poddeckel-fav";
+let FAV=new Set(); try{const a=JSON.parse(lsGet(FKEY)||"[]"); if(Array.isArray(a)) FAV=new Set(a.filter(x=>typeof x==="string"))}catch(e){}
+function toggleFav(k){const on=!FAV.has(k); on?FAV.add(k):FAV.delete(k); lsSet(FKEY,JSON.stringify([...FAV])); toast(t(on?"favOn":"favOff"));
+  $$('[data-k="'+k+'"] [data-fav]').forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=on?"★":"☆";const n=byKey(k);if(n)b.setAttribute("aria-label",t(on?"favRm":"favAdd",{n:n.name}))});
+  if(S.f==="fav"&&S.tab==="drinks") renderGrid(); else renderChips();
+  if(S.sheet===k) fillSheet();}
+const favBtn=i=>{const on=FAV.has(i.key);return '<button type="button" class="fav" data-fav aria-pressed="'+on+'" aria-label="'+esc(t(on?"favRm":"favAdd",{n:i.name}))+'">'+(on?"★":"☆")+'</button>'};
+const AREAS=[["mine",t("areaMine")],["all",t("areaAll")],["fav","★"],["sel",t("areaSel")]];
+const SORTS=[["",t("allSorts"),null],["Gin","Gin","--sp-gin"],["Rum","Rum","--sp-rum"],["Vodka","Vodka","--sp-vodka"],["Tequila","Tequila","--sp-tequila"],["Whiskey","Whiskey","--sp-whiskey"],["Mix","Mix","--sp-mix"]];
+const inArea=i=>S.f==="sel"?S.sel.has(i.key):S.f==="fav"?FAV.has(i.key):true;
 const isSort=(i,s)=>!s||(s==="Mix"?i.sp.includes("+"):i.sp===s);
 function renderChips(){
   const nSel=[...MX,...DR].filter(i=>S.sel.has(i.key)).length;
-  $("#area").innerHTML=AREAS.map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(S.f===k)+'">'+l+(k==="sel"?' ('+nSel+')':'')+'</button>').join("");
+  $("#area").innerHTML=AREAS.map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(S.f===k)+'"'+(k==="fav"?' aria-label="'+t("areaFav")+'" title="'+t("areaFav")+'"':'')+'>'+l+(k==="sel"?' ('+nSel+')':'')+'</button>').join("");
   const base=pool().filter(inArea);
   $("#chips").innerHTML=SORTS.map(([k,l,c])=>{const n=base.filter(i=>isSort(i,k)).length;
     return '<button type="button" class="chip" data-s="'+k+'" aria-pressed="'+(S.sp===k)+'"'+(n||S.sp===k?'':' disabled')+'>'+(c?'<i class="dot" style="--c:var('+c+')"></i>':'')+l+' <small class="n">'+n+'</small></button>'}).join("");
   const cur=SORTS.find(f=>f[0]===S.sp);
-  $("#flabel").textContent=S.sp?cur[1]:"Sorte";
+  $("#flabel").textContent=S.sp?cur[1]:t("sort");
   $("#fbtn").classList.toggle("on",!!S.sp);
-  $("#fbtn").setAttribute("aria-label","Sorte: "+(cur?cur[1]:"Alle Sorten"));
+  $("#fbtn").setAttribute("aria-label",t("sortAria",{s:cur?cur[1]:t("allSorts")}));
 }
 const matches=i=>{
   const q=S.q.trim().toLowerCase();
@@ -865,24 +1151,25 @@ const matches=i=>{
 function mcardHtml(i){
   const on=S.sel.has(i.key);
   return '<article class="mcard'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:'+i.color+'">'+
-    '<button type="button" class="mart" data-open aria-label="'+esc(i.name)+' Details">'+glassArt(i.glass)+'</button>'+
-    '<button type="button" class="tick2" data-tick aria-pressed="'+on+'" aria-label="'+esc(i.name)+' zum Druck '+(on?'entfernen':'hinzufügen')+'"></button>'+
+    '<button type="button" class="mart" data-open aria-label="'+esc(t("details",{n:i.name}))+'">'+glassArt(i.glass)+'</button>'+
+    '<button type="button" class="tick2" data-tick aria-pressed="'+on+'" aria-label="'+esc(t(on?"tickRm":"tickAdd",{n:i.name}))+'"></button>'+favBtn(i)+
     '<button type="button" class="mname" data-open><b>'+esc(i.name)+'</b><small>'+i.glass+' · '+esc(i.sp)+'</small><span class="tags"><span class="tag t'+i.kind+'">'+kindTxt(i.kind)+'</span></span></button></article>';
 }
 function cardHtml(i){
   const on=S.sel.has(i.key), c=i.custom?"--accent":colOf(i.sp.split(" ")[0]==="Gin"||i.sp.includes("+")?i.sp:i.sp.split(" ")[0]);
   return '<article class="card'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:var('+c+')">'+
-    '<button type="button" class="tile" data-tick aria-pressed="'+on+'" aria-label="'+esc(i.name)+' zum Druck '+(on?'entfernen':'hinzufügen')+'">'+glassArt(i.glass)+'<span class="ck"></span></button>'+
-    '<button type="button" class="open" data-open><b>'+esc(i.name)+'</b><small><i class="dot" style="--c:var('+c+')"></i><span>'+i.glass+' · '+esc(i.sp)+(i.old?' · ältere Version':'')+(i.mix?' · '+kindTxt(i.kind):'')+'</span></small></button></article>';
+    '<button type="button" class="tile" data-tick aria-pressed="'+on+'" aria-label="'+esc(t(on?"tickRm":"tickAdd",{n:i.name}))+'">'+glassArt(i.glass)+'<span class="ck"></span></button>'+favBtn(i)+
+    '<button type="button" class="open" data-open><b>'+esc(i.name)+'</b><small><i class="dot" style="--c:var('+c+')"></i><span>'+i.glass+' · '+esc(i.sp)+(i.old?' · '+t("older"):'')+(i.mix?' · '+kindTxt(i.kind):'')+'</span></small></button></article>';
 }
-const pool=()=>S.f==="mine"?MX:S.f==="sel"?[...MX,...DR]:DR;
+const pool=()=>S.f==="mine"?MX:S.f==="sel"?[...MX,...DR]:S.f==="fav"?[...MX,...DR,...RECIPES.map(mkCustom)]:DR;
 function renderGrid(){
   renderChips();
   const P=pool(), list=P.filter(matches);
-  const mi=$("#mineinfo"); mi.hidden=S.f!=="mine";
+  const mi=$("#mineinfo"); mi.hidden=S.f!=="mine"; $("#allinfo").hidden=S.f!=="all";
   $("#grid").className=S.f==="mine"?"mgrid":"grid";
-  $("#grid").innerHTML=list.length?list.map(S.f==="mine"?mcardHtml:cardHtml).join(""):'<div class="empty"><b>Nichts gefunden</b>Suche oder Filter ändern.</div>';
-  $("#cnt").textContent=list.length===P.length?P.length+(S.f==="mine"?" Drinks im Set":" Drinks"):list.length+" von "+P.length;
+  $("#grid").innerHTML=list.length?list.map(S.f==="mine"?mcardHtml:cardHtml).join(""):(S.f==="fav"&&!FAV.size?'<div class="empty"><b>'+t("favEmptyT")+'</b>'+t("favEmptyD")+'</div>':'<div class="empty"><b>'+t("emptyT")+'</b>'+t("emptyD")+'</div>');
+  $("#oldnote").hidden=S.f!=="all";
+  $("#cnt").textContent=S.f==="fav"?t("cntAll",{n:list.length}):list.length===P.length?t(S.f==="mine"?"cntSet":"cntAll",{n:P.length}):t("cntOf",{a:list.length,b:P.length});
 }
 function toggle(key,force){
   const on=force===undefined?!S.sel.has(key):force;
@@ -903,7 +1190,7 @@ function refreshCards(key){
 function gridClicks(e){
   const card=e.target.closest(".card,.mcard"); if(!card) return;
   const k=card.dataset.k;
-  if(e.target.closest("[data-tick]")) onTick(k); else if(e.target.closest("[data-open]")) openSheet(k);
+  if(e.target.closest("[data-fav]")) toggleFav(k); else if(e.target.closest("[data-tick]")) onTick(k); else if(e.target.closest("[data-open]")) openSheet(k);
 }
 $("#grid").addEventListener("click",gridClicks);
 $("#ogrid").addEventListener("click",gridClicks);
@@ -926,22 +1213,24 @@ function fillSheet(){
   $("#shlid").innerHTML=lidSvg(it,S.unit,true);
   $("#shname").textContent=it.name;
   const sa=$("#shart"); sa.style.setProperty("--c",it.color||("var("+colOf(it.sp.split(" ")[0])+")")); sa.innerHTML=glassArt(it.glass);
-  $("#shsub").textContent=it.glass+" · "+(it.custom?"eigenes Rezept":it.sp)+(it.old?" · ältere Version (Drink-ID 0)":"")+(it.mix?" · Vorbild: "+it.base+" ("+kindTxt(it.kind)+")":"");
+  $("#shsub").textContent=it.glass+" · "+(it.custom?t("ownRecipe"):it.sp)+(it.old?" · "+t("olderId"):"")+(it.mix?" · "+t("model",{b:it.base,k:kindTxt(it.kind)}):"");
   const k=decode(it.code); let h="";
-  k.spirits.forEach(s=>{h+=meterRow(s.name,s.amt+1,8,SPCOL[s.name],"Stufe "+s.amt)});
-  h+=meterRow("Wasser",k.water+1,32,"--sp-gin","Stufe "+k.water);
-  if(it.note) h+='<p class="help">Auf dem Deckel: „'+esc(it.note)+'“</p>';
+  k.spirits.forEach(s=>{h+=meterRow(s.name,s.amt+1,8,SPCOL[s.name],t("level",{n:s.amt}))});
+  h+=meterRow(t("water"),k.water+1,32,"--sp-gin",t("level",{n:k.water}));
+  if(it.note) h+='<p class="help">'+esc(t("onLid",{t:it.note}))+'</p>';
   $("#shrows").innerHTML=h;
   $("#shcode").textContent=it.code;
   const on=S.sel.has(it.key);
-  $("#shadd").textContent=on?"Aus dem Druck entfernen":"Zum Druck hinzufügen";
-  $("#shalt").textContent=it.custom?"Bearbeiten":"Als Vorlage nutzen";
+  $("#shadd").textContent=t(on?"shRm":"shAdd");
+  $("#shalt").textContent=t(it.custom?"shEdit":"shTpl");
+  $("#shfav").textContent=t(FAV.has(it.key)?"shUnfav":"shFav"); $("#shfav").setAttribute("aria-pressed",FAV.has(it.key));
 }
 function openSheet(key){S.sheet=key;fillSheet();$("#shw").hidden=false;document.body.classList.add("lock");$("#shx").focus()}
 function closeSheet(){S.sheet=null;$("#shw").hidden=true;document.body.classList.remove("lock")}
 $("#shx").onclick=closeSheet;
 $("#shw").addEventListener("click",e=>{if(e.target.id==="shw") closeSheet()});
 $("#shadd").onclick=()=>{if(S.sheet) onTick(S.sheet)};
+$("#shfav").onclick=()=>{if(S.sheet) toggleFav(S.sheet)};
 $("#shalt").onclick=()=>{
   const it=byKey(S.sheet); if(!it) return; closeSheet();
   if(it.custom) openEditor(it.r); else openEditor(null,it);
@@ -952,7 +1241,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#shw").hidden) 
 function renderOwn(){
   const g=$("#ogrid");
   g.innerHTML=RECIPES.length?RECIPES.map(r=>cardHtml(mkCustom(r))).join(""):
-    '<div class="empty"><b>Noch keine eigenen Rezepte</b>Hier landen deine Mischungen.<br><button type="button" class="primary" id="new2">+ Erstes Rezept anlegen</button></div>';
+    '<div class="empty"><b>'+t("ownEmptyT")+'</b>'+t("ownEmptyD")+'<br><button type="button" class="primary" id="new2">'+t("ownFirst")+'</button></div>';
   const b=$("#new2"); if(b) b.onclick=()=>openEditor();
 }
 $("#new").onclick=()=>openEditor();
@@ -961,17 +1250,17 @@ const E={id:null,name:"",glass:2,water:6,sp:{},note:""};
 const newSp=()=>{const o={};SPK.forEach(k=>o[k]={on:false,amt:4});return o};
 function buildEditor(){
   $("#edglass").innerHTML=GLASS.map((g,i)=>'<button type="button" data-g="'+i+'" aria-pressed="false">'+glassArt(g)+g+'</button>').join("");
-  $("#edsp").innerHTML=SPK.map((k,i)=>'<div class="sprow" data-sp="'+k+'" style="--c:var('+SPCOL[SPN[i]]+')"><button type="button" aria-pressed="false"><span class="sw"></span>'+SPN[i]+'</button><input type="range" min="0" max="7" step="1" aria-label="'+SPN[i]+' Menge"><output></output></div>').join("");
-  $("#edtpl").innerHTML='<option value="">Keine Vorlage</option>'+DR.map(i=>'<option value="'+i.key+'">'+esc(i.name)+' ('+i.glass+', '+esc(i.sp)+')</option>').join("");
+  $("#edsp").innerHTML=SPK.map((k,i)=>'<div class="sprow" data-sp="'+k+'" style="--c:var('+SPCOL[SPN[i]]+')"><button type="button" aria-pressed="false"><span class="sw"></span>'+SPN[i]+'</button><input type="range" min="0" max="7" step="1" aria-label="'+t("spAmt",{s:SPN[i]})+'"><output></output></div>').join("");
+  $("#edtpl").innerHTML='<option value="">'+t("noTpl")+'</option>'+DR.map(i=>'<option value="'+i.key+'">'+esc(i.name)+' ('+i.glass+', '+esc(i.sp)+')</option>').join("");
 }
 function openEditor(r,tpl){
   S.edit=true;
   const base=r?JSON.parse(JSON.stringify(r)):{id:null,name:"",glass:2,water:6,sp:{...newSp(),vodka:{on:true,amt:4}},note:""};
-  if(!r&&tpl){const t=toRecipe(tpl.code);Object.assign(base,{name:tpl.name+" (eigen)",glass:t.glass,water:t.water,sp:t.sp})}
+  if(!r&&tpl){const rc=toRecipe(tpl.code);Object.assign(base,{name:tpl.name+t("mineSuffix"),glass:rc.glass,water:rc.water,sp:rc.sp})}
   Object.assign(E,base);
   $("#own-list").hidden=true; $("#own-edit").hidden=false;
-  $("#edtitle").textContent=E.id?"Rezept bearbeiten":"Neues Rezept";
-  $("#eddel").hidden=!E.id; $("#eddel").textContent="Löschen"; delArm=false;
+  $("#edtitle").textContent=t(E.id?"edEdit":"edNew");
+  $("#eddel").hidden=!E.id; $("#eddel").textContent=t("del"); delArm=false;
   fillForm();
   if(S.tab!=="own") show("own"); else window.scrollTo(0,0);
 }
@@ -992,8 +1281,8 @@ function syncForm(){
   });
   $("#edwout").textContent=E.water;
   const w=$("#edwarn");
-  w.hidden=on.length>0&&true; if(!on.length){w.hidden=false;w.textContent="Keine Spirituose gewählt: Die Maschine gibt nur Wasser aus."}
-  const it={name:E.name.trim()||"Eigener Drink",glass:GLASS[E.glass],note:E.note||"",code:encode(E)};
+  w.hidden=on.length>0&&true; if(!on.length){w.hidden=false;w.textContent=t("noSpirit")}
+  const it={name:E.name.trim()||t("myDrink"),glass:GLASS[E.glass],note:E.note||"",code:encode(E)};
   $("#edprev").innerHTML=lidSvg(it,S.unit,true);
   $("#edcode").textContent=it.code;
   $("#edbc").textContent=bars(it.code).v.join(" ");
@@ -1006,8 +1295,8 @@ $("#edglass").addEventListener("click",syncForm);
 $("#edsp").addEventListener("click",e=>{
   const row=e.target.closest(".sprow"); if(!row||!e.target.closest("button")) return;
   const k=row.dataset.sp, s=E.sp[k]; s.on=!s.on;
-  if(s.on&&k==="gin"&&E.sp.rum.on){E.sp.rum.on=false;toast("Gin und Rum teilen sich eine Leitung. Rum wurde ausgeschaltet.")}
-  if(s.on&&k==="rum"&&E.sp.gin.on){E.sp.gin.on=false;toast("Gin und Rum teilen sich eine Leitung. Gin wurde ausgeschaltet.")}
+  if(s.on&&k==="gin"&&E.sp.rum.on){E.sp.rum.on=false;toast(t("rumOff"))}
+  if(s.on&&k==="rum"&&E.sp.gin.on){E.sp.gin.on=false;toast(t("ginOff"))}
   syncForm();
 });
 $("#edsp").addEventListener("input",e=>{
@@ -1016,8 +1305,8 @@ $("#edsp").addEventListener("input",e=>{
 });
 $("#edtpl").addEventListener("change",e=>{
   const it=byKey(e.target.value); if(!it) return;
-  const t=toRecipe(it.code); E.glass=t.glass;E.water=t.water;E.sp=t.sp;
-  if(!E.name.trim()) E.name=it.name+" (eigen)";
+  const rc=toRecipe(it.code); E.glass=rc.glass;E.water=rc.water;E.sp=rc.sp;
+  if(!E.name.trim()) E.name=it.name+t("mineSuffix");
   const keep=$("#edname").value; fillForm(); $("#edname").value=E.name=keep.trim()?keep:E.name;
   syncForm();
 });
@@ -1027,37 +1316,37 @@ $("#edsave").onclick=()=>{
   const i=RECIPES.findIndex(x=>x.id===r.id);
   if(i>=0) RECIPES[i]=r; else {RECIPES.push(r);S.sel.add("c"+r.id)}
   saveR();save();updateBadge();closeEditor();
-  toast(i>=0?"Gespeichert":"Gespeichert und zum Druck hinzugefügt");
+  toast(t(i>=0?"saved":"savedAdded"));
 };
 let delArm=false,delT=0;
 $("#eddel").onclick=()=>{
   const b=$("#eddel");
-  if(!delArm){delArm=true;b.textContent="Wirklich löschen?";clearTimeout(delT);delT=setTimeout(()=>{delArm=false;b.textContent="Löschen"},3500);return}
+  if(!delArm){delArm=true;b.textContent=t("delSure");clearTimeout(delT);delT=setTimeout(()=>{delArm=false;b.textContent=t("del")},3500);return}
   RECIPES=RECIPES.filter(x=>x.id!==E.id);S.sel.delete("c"+E.id);
-  saveR();save();updateBadge();closeEditor();toast("Rezept gelöscht");
+  saveR();save();updateBadge();closeEditor();toast(t("deleted"));
 };
 const exportText=()=>JSON.stringify({app:"pod-deckel",v:1,recipes:RECIPES});
 $("#ioexp").onclick=()=>{
-  const t=exportText();
-  const ta=$("#iotext"); ta.value=t; ta.select();
-  try{navigator.clipboard.writeText(t).then(()=>toast("Text kopiert")).catch(()=>{})}catch(e){}
+  const txt=exportText();
+  const ta=$("#iotext"); ta.value=txt; ta.select();
+  try{navigator.clipboard.writeText(txt).then(()=>toast(t("copied"))).catch(()=>{})}catch(e){}
 };
 $("#ioshare").onclick=()=>{
-  if(!RECIPES.length){toast("Noch keine eigenen Rezepte zum Teilen.");return}
-  const t=exportText(), n=RECIPES.length;
-  const msg="Pod Deckel: "+n+" Rezept"+(n===1?"":"e")+" zum Importieren\n"+t;
+  if(!RECIPES.length){toast(t("noShare"));return}
+  const txt=exportText(), n=RECIPES.length;
+  const msg=t("shareMsg",{n})+"\n"+txt;
   if(window.Android&&Android.shareText){Android.shareText(msg);return}
   if(navigator.share){navigator.share({text:msg}).catch(()=>{});return}
   $("#ioexp").onclick();
 };
 /* Von anderer App geteilter Text (z. B. aus WhatsApp) landet hier */
-window.appImport=t=>{
-  const s=String(t||""), i=s.indexOf("{"), j=s.lastIndexOf("}");
-  if(i<0||j<i){toast("Der geteilte Text enthält keine Rezepte.");return}
+window.appImport=raw=>{
+  const s=String(raw||""), i=s.indexOf("{"), j=s.lastIndexOf("}");
+  if(i<0||j<i){toast(t("noRecipes"));return}
   show("own"); if(S.edit) closeEditor();
   const io=$(".io"); io.open=true; $("#iotext").value=s.slice(i,j+1);
   setTimeout(()=>io.scrollIntoView({behavior:"smooth",block:"center"}),50);
-  toast("Rezepte empfangen. Tippe auf Importieren.");
+  toast(t("received"));
 };
 $("#ioimp").onclick=()=>{
   try{
@@ -1065,8 +1354,8 @@ $("#ioimp").onclick=()=>{
     if(!Array.isArray(arr)) throw 0;
     let n=0;
     arr.map(cleanRecipe).filter(Boolean).forEach(r=>{const i=RECIPES.findIndex(x=>x.id===r.id); if(i>=0)RECIPES[i]=r; else RECIPES.push(r); n++});
-    saveR();updateBadge();renderOwn();toast(n+" Rezept"+(n===1?"":"e")+" übernommen");
-  }catch(e){toast("Der Text ist kein gültiger Export.")}
+    saveR();updateBadge();renderOwn();toast(t("imported",{n}));
+  }catch(e){toast(t("invalid"))}
 };
 
 /* ---------- Druck ---------- */
@@ -1074,7 +1363,7 @@ function sheetCells(){
   const list=chosen(), out=[];
   if(S.test){
     const it=list[0]||byKey(COSMO);
-    for(const u of UNITS) out.push({it,u,label:"Einheit "+de(u,2)+" mm = "+de(68*u)+" mm breit"});
+    for(const u of UNITS) out.push({it,u,label:t("testLabel",{u:de(u,2),w:de(68*u)})});
     return out;
   }
   for(const it of list) for(let c=0;c<S.copies;c++) out.push({it,u:S.unit,label:""});
@@ -1084,20 +1373,20 @@ const paginate=cells=>{const p=[];for(let i=0;i<cells.length;i+=PAGE.per)p.push(
 function renderPrint(){
   const items=chosen(), cells=sheetCells(), pages=paginate(cells), n=cells.length, np=pages.length;
   $("#sumn").textContent=n;
-  $("#sumtxt").innerHTML=(S.test?"Testdeckel":"Deckel")+" auf "+np+" Seite"+(np===1?"":"n")+" A4"+(items.length&&!S.test?"<br>"+items.length+" Drink"+(items.length===1?"":"s")+" × "+S.copies:"");
-  $("#pchips").innerHTML=items.map(i=>'<button type="button" data-rm="'+i.key+'" aria-label="'+esc(i.name)+' entfernen"><span>'+esc(i.name)+'</span><i>×</i></button>').join("");
+  $("#sumtxt").innerHTML=t("sumTxt",{test:S.test,n,np,items:items.length,copies:S.copies});
+  $("#pchips").innerHTML=items.map(i=>'<button type="button" data-rm="'+i.key+'" aria-label="'+esc(t("rm",{n:i.name}))+'"><span>'+esc(i.name)+'</span><i>×</i></button>').join("");
   let html="";
   pages.forEach(pg=>{
     html+='<div class="page">';
     pg.forEach((c,i)=>{const s=slot(i);html+='<div class="cell" style="--x:'+s.x+';--y:'+s.y+'">'+lidSvg(c.it,c.u,S.cuts)+(c.label?'<div class="tl">'+esc(c.label)+'</div>':'')+'</div>'});
     html+='</div>';
   });
-  $("#pages").innerHTML=html||'<div class="empty"><b>Noch nichts gewählt</b>Wähle Drinks zum Drucken aus.<br><button type="button" class="primary" id="togo">Zu den Drinks</button></div>';
+  $("#pages").innerHTML=html||'<div class="empty"><b>'+t("printEmptyT")+'</b>'+t("printEmptyD")+'<br><button type="button" class="primary" id="togo">'+t("toDrinks")+'</button></div>';
   const tg=$("#togo"); if(tg) tg.onclick=()=>show("drinks");
-  $("#info").textContent=S.test?"Testbogen: Balkenbreite von 0,16 bis 0,23 mm":"Barcode "+de(68*S.unit)+" × "+BAR_H+" mm im Kasten "+BOX.w+" × "+BOX.h+" mm";
+  $("#info").textContent=S.test?t("infoTest",{a:de(UNITS[0],2),b:de(UNITS[UNITS.length-1],2)}):t("info",{w:de(68*S.unit),h:BAR_H,bw:BOX.w,bh:BOX.h});
   $("#testbox").hidden=!S.test;
   $("#copies").value=S.copies; $("#cuts").checked=S.cuts; $("#test").checked=S.test;
-  $("#unit").innerHTML=UNITS.map(u=>'<option value="'+u+'"'+(u===S.unit?' selected':'')+'>'+de(u,2)+' mm · Barcode '+de(68*u)+' mm breit</option>').join("");
+  $("#unit").innerHTML=UNITS.map(u=>'<option value="'+u+'"'+(u===S.unit?' selected':'')+'>'+t("unitOpt",{u:de(u,2),w:de(68*u)})+'</option>').join("");
   ["pdf","prt","png","pv"].forEach(id=>{const b=$("#"+id); if(!b.hidden) b.disabled=!n});
 }
 $("#pchips").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;toggle(b.dataset.rm,false);refreshCards(b.dataset.rm);renderPrint()});
@@ -1174,12 +1463,12 @@ const APP=typeof window.Android!=="undefined";
 if(APP){
   document.body.classList.add("app");
   $("#pdf").hidden=false; $("#prt").hidden=false; $("#png").hidden=true; $("#pv").hidden=true;
-  $("#pdf").textContent="PDF speichern und öffnen";
+  $("#pdf").textContent=t("pdfApp");
 }
 const toB64=blob=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.readAsDataURL(blob)});
 async function nativePdf(print){
   const cells=sheetCells(); if(!cells.length) return;
-  const name=S.test?"Pod-Deckel-Testbogen.pdf":"Pod-Deckel.pdf";
+  const name=t(S.test?"pdfNameTest":"pdfName");
   const data=await toB64(makePdf(paginate(cells)));
   if(print) Android.printPdf(name,data); else Android.savePdf(name,data);
 }
@@ -1191,10 +1480,10 @@ $("#pdf").onclick=async()=>{
   const old=btn.textContent;
   try{
     const blob=makePdf(paginate(cells));
-    await S.dl.save({filename:S.test?"Pod-Deckel-Testbogen.pdf":"Pod-Deckel.pdf",data:blob});
-    btn.textContent="Gespeichert";
+    await S.dl.save({filename:t(S.test?"pdfNameTest":"pdfName"),data:blob});
+    btn.textContent=t("saved");
   }catch(e){
-    btn.textContent=(e&&e.code==="declined")?"Abgebrochen":"Speichern nicht möglich";
+    btn.textContent=(e&&e.code==="declined")?t("canceled"):t("saveFail");
   }
   setTimeout(()=>{btn.textContent=old},2500);
 };
@@ -1241,28 +1530,30 @@ const canvasBlob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
 async function makePngs(){
   const box=$("#pngs"), cells=sheetCells();
   box.hidden=false;
-  if(!cells.length){box.innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Wähle zuerst mindestens einen Drink.</p>';return}
+  if(!cells.length){box.innerHTML='<h2>'+t("pngTitle")+'</h2><p class="help">'+t("pngNone")+'</p>';return}
   box.querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src));
-  box.innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Wird erzeugt …</p>';
+  box.innerHTML='<h2>'+t("pngTitle")+'</h2><p class="help">'+t("pngWait")+'</p>';
   try{await document.fonts.load("600 20px Inter")}catch(e){}
   const pages=paginate(cells);
   const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH;
   const ctx=cv.getContext("2d");
-  let html='<h2>Bilder zum Speichern</h2><p class="help">Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf A4, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.</p>';
+  let html='<h2>'+t("pngTitle")+'</h2><p class="help">'+esc(t("pngHelp"))+'</p>';
   for(let i=0;i<pages.length;i++){
     ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,PW,PH);
     pages[i].forEach((c,j)=>{const s=slot(j);drawCell(ctx,c,s.x,s.y)});
     const blob=await canvasBlob(cv);
     const url=URL.createObjectURL(new Blob([withDpi(await blob.arrayBuffer())],{type:"image/png"}));
-    html+='<figure><img src="'+url+'" alt="Bogen Seite '+(i+1)+'"><figcaption>Seite '+(i+1)+' von '+pages.length+' · '+PW+' × '+PH+' Pixel, 300 dpi, A4</figcaption></figure>';
+    html+='<figure><img src="'+url+'" alt="'+t("pngAlt",{i:i+1})+'"><figcaption>'+t("pngCap",{i:i+1,n:pages.length,w:PW,h:PH})+'</figcaption></figure>';
   }
   box.innerHTML=html;
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("#png").onclick=()=>{makePngs().catch(()=>{$("#pngs").hidden=false;$("#pngs").innerHTML='<h2>Bilder zum Speichern</h2><p class="help">Die Bilder konnten in diesem Browser nicht erzeugt werden. Nutze die Druckansicht.</p>'})};
+$("#png").onclick=()=>{makePngs().catch(()=>{$("#pngs").hidden=false;$("#pngs").innerHTML='<h2>'+t("pngTitle")+'</h2><p class="help">'+t("pngFail")+'</p>'})};
 
 /* ---------- Zurück-Taste der App ---------- */
 window.appBack=()=>{
+  if(!$("#scanw").hidden){closeScan();return true}
+  if(!$("#infow").hidden){closeInfo();return true}
   if(filterOpen()){setFilterOpen(false);return true}
   if(!$("#shw").hidden){closeSheet();return true}
   if($("#app").classList.contains("printview")){$("#app").classList.remove("printview");return true}
@@ -1273,26 +1564,26 @@ window.appBack=()=>{
 
 /* ---------- Updates über GitHub (nur in der App) ---------- */
 window.onUpd=(p,s)=>{
-  const bar=$("#updbar"), t=$("#updtxt");
+  const bar=$("#updbar"), tx=$("#updtxt");
   $("#upd").hidden=false; bar.hidden=false;
   const fill=bar.firstElementChild;
-  if(s==="load"){fill.style.width=p+"%";t.textContent="Lade Update … "+p+" %"}
-  else if(s==="install"){fill.style.width="100%";t.textContent="Wird installiert … Die App startet gleich neu."}
-  else if(s==="confirm"){fill.style.width="100%";t.textContent="Bitte die Android-Abfrage mit „Aktualisieren“ bestätigen."}
-  else if(s==="done"){t.textContent="Fertig. Die App startet neu."}
-  else{bar.hidden=true;t.textContent="Update fehlgeschlagen.";$("#updgo").hidden=false;$("#updgo").textContent="Nochmal versuchen";$("#updx").hidden=false}
+  if(s==="load"){fill.style.width=p+"%";tx.textContent=t("updLoad",{p})}
+  else if(s==="install"){fill.style.width="100%";tx.textContent=t("updInstall")}
+  else if(s==="confirm"){fill.style.width="100%";tx.textContent=t("updConfirm")}
+  else if(s==="done"){tx.textContent=t("updDone")}
+  else{bar.hidden=true;tx.textContent=t("updFail");$("#updgo").hidden=false;$("#updgo").textContent=t("updRetry");$("#updx").hidden=false}
 };
 async function checkUpdate(){
   try{
     const ver=Android.version(), repo=Android.repo(), cur=parseInt(String(ver).split(".").pop(),10);
-    $(".brand p").textContent="Für das 20er Mix-Set · Version "+ver;
+    $("#sub").textContent=t("ver",{v:ver});
     if(!repo||!cur) return;
     const r=await fetch("https://api.github.com/repos/"+repo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok) return;
     const j=await r.json(), n=parseInt(String(j.tag_name||"").split(".").pop(),10);
     const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||""));
     if(!(n>cur)||!a||!/^https:\/\/github\.com\//.test(a.browser_download_url||"")) return;
-    $("#updtxt").textContent="Neue Version "+String(j.tag_name).replace(/^v/,"")+" ist da.";
+    $("#updtxt").textContent=t("updNew",{v:String(j.tag_name).replace(/^v/,"")});
     $("#updgo").onclick=()=>{
       $("#updgo").hidden=true; $("#updx").hidden=true;
       onUpd(0,"load");
@@ -1311,6 +1602,165 @@ buildEditor();
 renderGrid(); renderOwn(); updateBadge(); show("drinks");
 /* Kurze Einführung, nur beim ersten Start */
 if(!lsGet("poddeckel-intro")) $("#intro").hidden=false;
+/* ---------- Info-Blatt: Version, Sprache, Links ---------- */
+const REPO_URL=()=>"https://github.com/"+((APP&&Android.repo&&Android.repo())||"mirkopp40/kapsel-codes");
+const openLink=u=>{if(APP&&Android.openUrl) Android.openUrl(u); else window.open(u,"_blank","noopener")};
+function openInfo(){
+  let v=""; try{if(APP) v=Android.version()}catch(e){}
+  $("#infover").textContent=v?t("infoVer",{v}):t("infoWeb");
+  const cur=lsGet("poddeckel-lang")||"auto";
+  $$("#langseg [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===cur));
+  $("#infow").hidden=false; document.body.classList.add("lock"); $("#infox").focus();
+}
+function closeInfo(){$("#infow").hidden=true; document.body.classList.remove("lock")}
+$("#infobtn").onclick=openInfo;
+$("#infox").onclick=closeInfo;
+$("#infow").addEventListener("click",e=>{if(e.target.id==="infow") closeInfo()});
+$("#langseg").addEventListener("click",e=>{
+  const b=e.target.closest("[data-lang]"); if(!b) return;
+  const v=b.dataset.lang; if(v==="auto") lsSet("poddeckel-lang",""); else lsSet("poddeckel-lang",v);
+  const u=new URL(location.href); u.searchParams.delete("lang"); location.replace(u.href);
+});
+$("#iscan").onclick=()=>{closeInfo(); openScan()};
+$("#iprint").onclick=()=>{closeInfo(); show("print"); const d=$("#phelp"); d.open=true; setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)};
+$("#igh").onclick=()=>openLink(REPO_URL());
+$("#ibug").onclick=()=>openLink(REPO_URL()+"/issues/new/choose");
+
+/* ---------- Deckel scannen: Kamera liest den Barcode (ohne Start-/Stoppzeichen, 6 Zeichen + Endbalken) ---------- */
+const PAT=(Array.isArray(W)?W:String(W).split(" ")).map(p=>[...String(p)].map(Number));
+// 37 Balken/Lücken ab Index s, beginnend mit einem Balken; liefert den Code oder null
+function decodeRuns(r,s){
+  let tot=0; for(let k=0;k<37;k++) tot+=r[s+k];
+  const m=tot/68, vals=[];
+  if(s>0&&r[s-1]<m*2) return null;
+  if(s+37<r.length&&r[s+37]<m*2) return null;
+  const last=r[s+36]/m; if(last<1.2||last>3.2) return null;
+  for(let c=0;c<6;c++){
+    const w=r.slice(s+c*6,s+c*6+6), sum=w[0]+w[1]+w[2]+w[3]+w[4]+w[5];
+    if(sum<m*9||sum>m*13) return null;
+    let best=-1,be=1e9;
+    for(let p=0;p<106;p++){const P=PAT[p]; if(!P||P.length!==6) continue; let e=0; for(let k=0;k<6;k++){const d=w[k]*11/sum-P[k]; e+=d*d} if(e<be){be=e;best=p}}
+    if(be>1.2) return null;
+    vals.push(best);
+  }
+  let ck=105; for(let i=0;i<5;i++){if(vals[i]>99) return null; ck+=(i+1)*vals[i]}
+  if(ck%103!==vals[5]) return null;
+  return +vals.slice(0,5).map(v=>String(v).padStart(2,"0")).join("");
+}
+// Eine Bildzeile (Helligkeitswerte) in Balkenbreiten zerlegen und nach Codes suchen
+function scanLine(px,out){
+  const n=px.length; if(n<80) return;
+  const win=Math.max(12,n>>4), thr=new Float32Array(n);
+  let lo=255,hi=0;
+  for(let x=0;x<n;x++){let a=255,b=0; const x0=Math.max(0,x-win), x1=Math.min(n-1,x+win);
+    for(let k=x0;k<=x1;k+=2){const v=px[k]; if(v<a)a=v; if(v>b)b=v}
+    thr[x]=b-a<28?-1:(a+b)/2; if(a<lo)lo=a; if(b>hi)hi=b}
+  const edges=[], dark=[]; let prev=null;
+  for(let x=0;x<n;x++){
+    const T=thr[x]<0?(lo+hi)/2:thr[x], d=px[x]<T;
+    if(prev!==null&&d!==prev){const a=px[x-1]-T, b=px[x]-T; edges.push(x-1+(a/(a-b||1))); dark.push(d)}
+    prev=d;
+  }
+  if(edges.length<40) return;
+  const runs=[], isBar=[];
+  for(let i=0;i+1<edges.length;i++){runs.push(edges[i+1]-edges[i]); isBar.push(dark[i])}
+  for(const dir of [1,-1]){
+    const R=dir>0?runs:runs.slice().reverse(), B=dir>0?isBar:isBar.slice().reverse();
+    for(let i=0;i+37<=R.length;i++){ if(!B[i]) continue; const c=decodeRuns(R,i); if(c!==null) out.push(c) }
+  }
+}
+// Graubild (Uint8 je Pixel) zeilen- und spaltenweise absuchen; häufigster Code gewinnt
+function scanGray(g,w,h){
+  const out=[], rows=24, cols=16;
+  for(let k=1;k<=rows;k++){const y=Math.floor(h*k/(rows+1)); scanLine(g.subarray(y*w,y*w+w),out)}
+  const col=new Uint8Array(h);
+  for(let k=1;k<=cols;k++){const x=Math.floor(w*k/(cols+1)); for(let y=0;y<h;y++) col[y]=g[y*w+x]; scanLine(col,out)}
+  if(!out.length) return null;
+  const cnt={}; out.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  return {code:+best,n:cnt[best]};
+}
+function scanCanvas(cv){
+  const ctx=cv.getContext("2d",{willReadFrequently:true}), d=ctx.getImageData(0,0,cv.width,cv.height).data;
+  const g=new Uint8Array(cv.width*cv.height);
+  for(let i=0,j=0;j<g.length;i+=4,j++) g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+  return scanGray(g,cv.width,cv.height);
+}
+window.podScanCanvas=scanCanvas;
+const SC={stream:null,timer:0,last:null,lastHit:0,cv:document.createElement("canvas")};
+async function openScan(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast(t("scanNoCam"));return}
+  $("#scanw").hidden=false; document.body.classList.add("lock");
+  $("#scanres").hidden=true; $("#scanhint").hidden=false; $("#scanhint").textContent=t("scanHint"); $("#scanlight").hidden=true;
+  SC.last=null;
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){closeScan(); toast(t(e&&e.name==="NotAllowedError"?"scanDenied":"scanNoCam")); return}
+  if($("#scanw").hidden){st.getTracks().forEach(x=>x.stop()); return}
+  SC.stream=st;
+  const v=$("#scanv"); v.srcObject=st; try{await v.play()}catch(e){}
+  const tr=st.getVideoTracks()[0];
+  try{const c=tr.getCapabilities?tr.getCapabilities():{};
+    if(c.focusMode&&c.focusMode.includes("continuous")) await tr.applyConstraints({advanced:[{focusMode:"continuous"}]});
+    if(c.torch){const b=$("#scanlight"); b.hidden=false; b.setAttribute("aria-pressed","false");
+      b.onclick=async()=>{const on=b.getAttribute("aria-pressed")!=="true"; try{await tr.applyConstraints({advanced:[{torch:on}]}); b.setAttribute("aria-pressed",on)}catch(e){}}}
+  }catch(e){}
+  scanTick();
+}
+function scanTick(){
+  if(!SC.stream) return;
+  const v=$("#scanv");
+  if(v.readyState>=2&&v.videoWidth){
+    const vw=v.videoWidth, vh=v.videoHeight;
+    // Mitte des Bildes: breiter Streifen, in dem der Rahmen liegt
+    const sw=Math.round(vw*.9), sh=Math.round(vh*(vw>vh?.6:.4)), sx=Math.round((vw-sw)/2), sy=Math.round((vh-sh)/2);
+    const k=Math.min(1,1400/sw), cv=SC.cv; cv.width=Math.round(sw*k); cv.height=Math.round(sh*k);
+    cv.getContext("2d",{willReadFrequently:true}).drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+    const r=scanCanvas(cv);
+    if(r){
+      // zweimal derselbe Code (gleiches Bild oder kurz hintereinander) gilt als sicher
+      const now=Date.now();
+      if(r.n>=2||(SC.last===r.code&&now-SC.lastHit<1500)) showScan(r.code);
+      SC.last=r.code; SC.lastHit=now;
+    }
+  }
+  SC.timer=setTimeout(scanTick,140);
+}
+let scanShown=null;
+function showScan(code){
+  $(".scanframe").classList.add("hit"); setTimeout(()=>$(".scanframe").classList.remove("hit"),500);
+  if(scanShown===code&&!$("#scanres").hidden) return;
+  scanShown=code; $("#scanhint").hidden=true;
+  const hits=allItems().filter(i=>i.code===code), it=hits[0], k=decode(code);
+  const sp=k.spirits.length?k.spirits.map(s=>s.name).join(" + "):t("scanNoSp");
+  let h='<span class="ok">'+t("scanOk")+'</span>';
+  h+='<b style="font-size:19px">'+esc(it?[...new Set(hits.map(i=>i.name))].join(" / "):t("scanUnknown"))+'</b>';
+  h+='<span class="help">'+esc(t("scanCode",{c:code,g:k.glass,s:sp}))+'</span><div class="btns">';
+  if(it) h+='<button type="button" class="primary" data-sa="add">'+t(S.sel.has(it.key)?"scanRm":"scanAdd")+'</button><button type="button" data-sa="open">'+t("scanOpen")+'</button>';
+  else h+='<button type="button" class="primary" data-sa="save">'+t("scanSave")+'</button>';
+  h+='</div>';
+  const box=$("#scanres"); box.innerHTML=h; box.hidden=false;
+  box.onclick=e=>{const b=e.target.closest("[data-sa]"); if(!b) return;
+    if(b.dataset.sa==="add"){onTick(it.key); b.textContent=t(S.sel.has(it.key)?"scanRm":"scanAdd")}
+    else if(b.dataset.sa==="open"){closeScan(); openSheet(it.key)}
+    else {closeScan(); openEditor(null,{name:t("scanName"),code})}
+  };
+}
+function closeScan(){
+  clearTimeout(SC.timer);
+  if(SC.stream){SC.stream.getTracks().forEach(x=>x.stop()); SC.stream=null}
+  $("#scanv").srcObject=null; $("#scanw").hidden=true; scanShown=null;
+  if($("#infow").hidden&&$("#shw").hidden) document.body.classList.remove("lock");
+}
+$("#scanbtn").onclick=openScan;
+$("#scanx").onclick=closeScan;
+document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!$("#scanw").hidden) closeScan(); else if(!$("#infow").hidden) closeInfo()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&SC.stream) closeScan()});
+
+/* Mix-Set-Hinweis: Link zu Amazon und direkt zum eigenen Rezept */
+const MIXSET_URL="https://www.amazon.de/dp/B07Z474WGS";
+$("#mixbuy").onclick=()=>{if(window.Android&&Android.openUrl) Android.openUrl(MIXSET_URL); else window.open(MIXSET_URL,"_blank","noopener")};
+$("#mixown").onclick=()=>{show("own"); $("#new").click()};
 $("#introok").onclick=()=>{$("#intro").hidden=true;lsSet("poddeckel-intro","1")};
 if(APP) checkUpdate();
 </script>
