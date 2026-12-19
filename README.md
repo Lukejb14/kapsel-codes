@@ -13,20 +13,21 @@ Android-App zum Drucken von Ersatz-Deckeln für die Kapseln einer Cocktailmaschi
 - **Eigene Rezepte:** Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch
 - **Druck:** A4-PDF speichern oder direkt drucken, mit Testbogen für die Barcode-Breite
 - **Teilen:** eigene Rezepte per WhatsApp, Signal oder Mail an Freunde schicken
-- Helles und dunkles Design, Updates direkt in der App
+- Helles und dunkles Design
+- Update-Hinweis in der App: Gibt es eine neue Version, zeigt die App das beim Öffnen an. Ein Tipp auf **Jetzt aktualisieren** lädt und installiert sie.
 
 ## Installieren
 
 1. Auf dem Handy [**die neueste Version**](https://github.com/mirkopp40/kapsel-codes/releases/latest) öffnen und `Pod-Deckel.apk` laden.
 2. Die Datei öffnen und erlauben, dass der Browser Apps installieren darf.
 3. Fragt Google Play Protect nach, **„Zur Prüfung senden“** oder **„Trotzdem installieren“** wählen (Erklärung unten).
-4. Neue Versionen meldet die App selbst. **Jetzt aktualisieren** antippen, fertig.
+4. Gibt es eine neue Version, erscheint beim Öffnen der App oben ein Hinweis. Auf **Jetzt aktualisieren** tippen. Ohne diesen Tipp wird nichts geladen oder installiert.
 
 Ab Android 10.
 
 ## Warum warnt Play Protect?
 
-Die App steht nicht im Play Store und aktualisiert sich selbst: Sie lädt neue Versionen von dieser GitHub-Seite und installiert sie. Dieses Verhalten prüft Google bei unbekannten Apps besonders streng, darum kommt die Warnung. Die App selbst tut nichts Verstecktes, und du kannst das hier nachprüfen:
+Die App steht nicht im Play Store und installiert ihre Updates selbst: Tippst du auf **Jetzt aktualisieren**, lädt sie die neue Version von dieser GitHub-Seite und installiert sie über die alte. Dieses Verhalten prüft Google bei unbekannten Apps besonders streng, darum kommt die Warnung. Die App selbst tut nichts Verstecktes, und du kannst das hier nachprüfen:
 
 - **Der ganze Code ist offen** in diesem Repository. Die Oberfläche steckt in [`index.html`](app/src/main/assets/index.html), der Android-Teil in [`MainActivity.java`](app/src/main/java/io/github/mirkopp40/poddeckel/MainActivity.java).
 - **Jede APK baut GitHub automatisch aus diesem Code** ([Bau-Ablauf](.github/workflows/build.yml), [alle Läufe](https://github.com/mirkopp40/kapsel-codes/actions)). Niemand lädt sie von Hand hoch.
@@ -41,7 +42,7 @@ Die App steht nicht im Play Store und aktualisiert sich selbst: Sie lädt neue V
 | Berechtigung | Wofür |
 |---|---|
 | Internet | nur um bei GitHub nach einer neuen Version zu schauen und sie zu laden |
-| Apps installieren, Updates ohne Nachfrage | um sich selbst zu aktualisieren, keine anderen Apps |
+| Apps installieren, Updates ohne Nachfrage | um nach deinem Tipp auf „Jetzt aktualisieren“ die neue Version zu installieren, ohne dass Android zusätzlich nachfragt. Keine anderen Apps. |
 | Mitteilungen | Hinweis „Pod Deckel ist aktualisiert“, falls das Handy den Neustart blockiert |
 
 Keine Werbung, kein Tracking, kein Konto. Rezepte und Auswahl bleiben nur auf deinem Handy.
