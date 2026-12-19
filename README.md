@@ -5,9 +5,9 @@ Android app that prints replacement lids for the capsules of a cocktail machine.
 > **Unofficial hobby project.** Not affiliated with, endorsed by or connected to the machine's manufacturer (Bartesian). All brand and product names belong to their owners.
 
 <p align="center">
-  <img src="docs/screenshots/mix-set.png" width="250" alt="Mix Set drinks">
   <img src="docs/screenshots/all-drinks.png" width="250" alt="All drinks">
-  <img src="docs/screenshots/print.png" width="250" alt="Print preview">
+  <img src="docs/screenshots/mix-set.png" width="250" alt="Mix Set drinks">
+  <img src="docs/screenshots/drink-detail.png" width="250" alt="Drink detail with the lid">
 </p>
 
 The app speaks **English and German**. It follows your phone's language, and you can switch it in the app under (i).

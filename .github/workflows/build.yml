@@ -5,7 +5,7 @@ on:
   push:
     branches: [main, master]
     # Reine Text-Änderungen (z. B. README) bauen keine neue App-Version
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
 
 permissions:
   contents: write
