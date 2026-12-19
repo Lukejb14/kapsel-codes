@@ -1,4 +1,4 @@
-# Pod Deckel
+# Cocktail Pods
 
 Android app that prints replacement lids for the capsules of a cocktail machine. Every lid carries the matching barcode, the drink name and the glass type, in original size, ready to cut out.
 
@@ -26,7 +26,7 @@ The app speaks **English and German**. It follows your phone's language, and you
 
 ## Install
 
-1. On your phone, open [**the latest release**](https://github.com/mirkopp40/kapsel-codes/releases/latest) and download `Pod-Deckel.apk`.
+1. On your phone, open [**the latest release**](https://github.com/mirkopp40/kapsel-codes/releases/latest) and download `Cocktail-Pods.apk`.
 2. Open the file and allow your browser to install apps.
 3. If Google Play Protect asks, choose **"Send for scanning"** or **"Install anyway"** (see below why).
 4. When a new version is available, a notice appears at the top of the app. Tap **Update now**.
@@ -41,7 +41,7 @@ The app is not on the Play Store and installs its own updates: when you tap **Up
 - **Every APK is built automatically by GitHub from this code** ([build workflow](.github/workflows/build.yml), [all runs](https://github.com/mirkopp40/kapsel-codes/actions)). Nobody uploads them by hand.
 - **Build provenance:** every APK has a GitHub-signed attestation showing which commit and which build run it came from. Verify it with the [GitHub CLI](https://cli.github.com):
   ```
-  gh attestation verify Pod-Deckel.apk -R mirkopp40/kapsel-codes
+  gh attestation verify Cocktail-Pods.apk -R mirkopp40/kapsel-codes
   ```
 - **Checksum (SHA-256)** is listed with every release, so you can look the file up on [VirusTotal](https://www.virustotal.com), for example.
 
@@ -51,7 +51,7 @@ The app is not on the Play Store and installs its own updates: when you tap **Up
 |---|---|
 | Internet | only to check GitHub for a new version and download it |
 | Install apps, update without asking | after you tap "Update now", to install the new version without an extra Android prompt. No other apps. |
-| Notifications | the notice "Pod Deckel has been updated", in case the phone blocks the automatic restart |
+| Notifications | the notice "Cocktail Pods has been updated", in case the phone blocks the automatic restart |
 | Camera | only for "Scan a lid", and only after you allow it. Images are read on the phone and never saved or sent. |
 
 No ads, no tracking, no account. Your recipes, selections and favorites stay on your phone.

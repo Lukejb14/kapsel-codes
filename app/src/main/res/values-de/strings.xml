@@ -9,7 +9,7 @@
     <string name="pdf_saved">Gespeichert im Ordner Downloads.</string>
     <string name="pdf_no_viewer">Keine App zum Öffnen von PDF gefunden. Die Datei liegt in Downloads.</string>
     <string name="print_failed">Drucken nicht möglich: %1$s</string>
-    <string name="updated_title">Pod Deckel ist aktualisiert</string>
+    <string name="updated_title">Cocktail Pods ist aktualisiert</string>
     <string name="updated_text">Tippen, um die neue Version zu öffnen.</string>
     <string name="channel_updates">Updates</string>
 </resources>

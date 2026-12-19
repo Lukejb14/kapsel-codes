@@ -213,7 +213,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Text, der aus einer anderen App (z. B. WhatsApp) an "Pod Deckel" geteilt wurde
+    // Text, der aus einer anderen App (z. B. WhatsApp) an "Cocktail Pods" geteilt wurde
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);

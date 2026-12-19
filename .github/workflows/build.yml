@@ -48,26 +48,26 @@ jobs:
           # Nur der eigene, private Schlüssel.
           "$BT/apksigner" sign \
             --ks "$RUNNER_TEMP/release.jks" --ks-pass env:SIGNING_PASSWORD --ks-key-alias pod \
-            --out Pod-Deckel.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          "$BT/apksigner" verify --verbose --print-certs Pod-Deckel.apk
+            --out Cocktail-Pods.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/apksigner" verify --verbose --print-certs Cocktail-Pods.apk
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Herkunftsnachweis (von GitHub signiert)
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: Pod-Deckel.apk
+          subject-path: Cocktail-Pods.apk
 
       - name: Release mit APK anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SHA=$(sha256sum Pod-Deckel.apk | cut -d' ' -f1)
+          SHA=$(sha256sum Cocktail-Pods.apk | cut -d' ' -f1)
           cat > notes.md <<EOF
           Built automatically from commit ${GITHUB_SHA::7} ([build run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})). The app shows a notice when a new version is out; tap **Update now** to install it.
 
-          **SHA-256** of \`Pod-Deckel.apk\`:
+          **SHA-256** of \`Cocktail-Pods.apk\`:
           \`$SHA\`
 
-          Verify provenance: \`gh attestation verify Pod-Deckel.apk -R ${{ github.repository }}\`
+          Verify provenance: \`gh attestation verify Cocktail-Pods.apk -R ${{ github.repository }}\`
           EOF
-          gh release create "v1.${{ github.run_number }}" Pod-Deckel.apk --title "Version 1.${{ github.run_number }}" --notes-file notes.md
+          gh release create "v1.${{ github.run_number }}" Cocktail-Pods.apk --title "Version 1.${{ github.run_number }}" --notes-file notes.md

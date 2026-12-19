@@ -7,7 +7,7 @@
 @font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 :root{color-scheme:light dark}[hidden]{display:none!important}body{margin:0;font:14px system-ui}</style></head><body>
-<title>Pod Deckel</title>
+<title>Cocktail Pods</title>
 <style>
 /* Layout: drei Reiter (Drinks, Eigene, Druck). Handy: schwebende Reiterleiste unten, Detailblatt von unten. Desktop: Reiter oben, Detailblatt als Fenster.
    Stimmung: Cocktailbar bei Nacht. Tiefes Petrol-Schwarz, leuchtendes Türkis, warmes Messing für besondere Momente. */
@@ -95,7 +95,7 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 1px,transparent 1px 14px);-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000 75%);mask-image:linear-gradient(90deg,transparent 15%,#000 75%)}
 .top::after{content:"";position:absolute;right:-70px;top:-110px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 62%);pointer-events:none;z-index:-1}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
-.brand svg{width:60px;height:60px;flex:none;color:#fff;padding:8px 6px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 20px -6px rgba(0,0,0,.45);filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.brand svg{width:60px;height:60px;flex:none;color:#fff;padding:0;overflow:hidden;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 20px -6px rgba(0,0,0,.45);filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
 .upd{position:relative;background:linear-gradient(var(--raised),var(--raised)) padding-box,linear-gradient(120deg,var(--accent),var(--amber)) border-box;border:1.5px solid transparent;border-radius:18px;padding:8px 8px 8px 16px;margin-bottom:12px;font-weight:600;box-shadow:var(--shadow);animation:drop .35s var(--ease)}
 .updrow{display:flex;align-items:center;gap:10px}
 .updrow span{flex:1;min-width:0}
@@ -235,7 +235,9 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 .mixlinks button{color:var(--accent);font-weight:600}
 /* Kopf-Knöpfe: Scannen und Info */
 .hbtns{display:flex;gap:8px;position:relative;z-index:1;flex:none}
-.top h1{white-space:nowrap}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>div{min-width:0}
+@media (max-width:420px){.top{padding:14px 12px 14px 14px;gap:8px}.brand{gap:9px}.brand svg{width:46px;height:46px;border-radius:14px}.brand h1{font-size:19.5px;letter-spacing:-.02em}.hbtns{gap:5px}.hbtn{width:38px;height:38px;border-radius:12px}.hbtn svg{width:20px;height:20px}}
 @media (max-width:720px){.top{gap:10px}.hbtns{gap:6px}.hbtn{width:40px;height:40px;border-radius:13px}}
 .hbtn{width:44px;height:44px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .hbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -395,8 +397,8 @@ body.lock{overflow:hidden}
 <div class="wrap" id="app">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 79 65" aria-hidden="true" id="logo"></svg>
-      <div><h1>Pod Deckel</h1><p id="sub" data-i18n="sub">Für das 20er Mix-Set</p></div>
+      <svg viewBox="18 18 72 72" aria-hidden="true" id="logo"><defs><linearGradient id="logobg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0c0"/><stop offset="1" stop-color="#127a70"/></linearGradient></defs><rect x="18" y="18" width="72" height="72" fill="url(#logobg)"/><path d="M58 36a18 18 0 1 0 0 36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M56 36h9a9.5 9.5 0 0 1 0 19h-9v17" fill="none" stroke="#0a2523" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="73" cy="70" r="5" fill="#f2a541"/></svg>
+      <div><h1>Cocktail Pods</h1><p id="sub" data-i18n="sub">Für das 20er Mix-Set</p></div>
     </div>
     <nav class="dnav" aria-label="Bereiche" data-i18n-aria="navAria">
       <button type="button" data-tab="drinks"><span data-i18n="tabDrinks">Drinks</span></button>
@@ -467,7 +469,7 @@ body.lock{overflow:hidden}
       <div class="grid" id="ogrid"></div>
       <details class="io">
         <summary data-i18n="ioSum">Sichern und mit Freunden teilen</summary>
-        <p class="help" style="margin-top:8px" data-i18n="ioHelp">„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.</p>
+        <p class="help" style="margin-top:8px" data-i18n="ioHelp">„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Cocktail Pods“ wählen und auf Importieren tippen. Oder den Text hier einfügen.</p>
         <textarea id="iotext" spellcheck="false" aria-label="Rezepte als Text" data-i18n-aria="ioAria"></textarea>
         <div class="btns"><button type="button" class="primary" id="ioshare" data-i18n="ioShare">Teilen</button><button type="button" id="ioexp" data-i18n="ioExp">Kopieren</button><button type="button" id="ioimp" data-i18n="ioImp">Importieren</button></div>
       </details>
@@ -575,7 +577,7 @@ body.lock{overflow:hidden}
 <div class="shw" id="infow" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infot">
     <button type="button" class="x" id="infox" aria-label="Schließen" data-i18n-aria="close">✕</button>
-    <div><h2 id="infot">Pod Deckel</h2><p class="help" id="infover" style="margin-top:4px"></p></div>
+    <div><h2 id="infot">Cocktail Pods</h2><p class="help" id="infover" style="margin-top:4px"></p></div>
     <div class="fld"><span class="lbl" data-i18n="langLbl">Sprache</span>
       <div class="seg lang" id="langseg" role="group" aria-label="Sprache" data-i18n-aria="langLbl">
         <button type="button" data-lang="auto" data-i18n="langAuto">Wie Handy</button><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button>
@@ -815,7 +817,7 @@ de:{
   ownTitle:"Eigene Rezepte", newBtn:"+ Neues Rezept",
   ownLead:"Glas, Spirituosen und Wasser einstellen, der Barcode entsteht automatisch. Mixer und Sirup kommen vorher ins Glas.",
   ioSum:"Sichern und mit Freunden teilen",
-  ioHelp:"„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Pod Deckel“ wählen und auf Importieren tippen. Oder den Text hier einfügen.",
+  ioHelp:"„Teilen“ schickt deine Rezepte per WhatsApp, Signal oder Mail. Auf dem anderen Handy die Nachricht lange drücken, „Teilen“ und dann „Cocktail Pods“ wählen und auf Importieren tippen. Oder den Text hier einfügen.",
   ioAria:"Rezepte als Text", ioShare:"Teilen", ioExp:"Kopieren", ioImp:"Importieren",
   edNew:"Neues Rezept", edEdit:"Rezept bearbeiten",
   lName:"Name", namePh:"z. B. Mein Sunset", lGlass:"Glas", lSpirits:"Spirituosen und Menge",
@@ -840,14 +842,14 @@ de:{
   ginOff:"Gin und Rum teilen sich eine Leitung. Gin wurde ausgeschaltet.", rumOff:"Gin und Rum teilen sich eine Leitung. Rum wurde ausgeschaltet.",
   saved:"Gespeichert", savedAdded:"Gespeichert und zum Druck hinzugefügt", deleted:"Rezept gelöscht", copied:"Text kopiert",
   noShare:"Noch keine eigenen Rezepte zum Teilen.",
-  shareMsg:v=>"Pod Deckel: "+v.n+" Rezept"+(v.n===1?"":"e")+" zum Importieren",
+  shareMsg:v=>"Cocktail Pods: "+v.n+" Rezept"+(v.n===1?"":"e")+" zum Importieren",
   noRecipes:"Der geteilte Text enthält keine Rezepte.", received:"Rezepte empfangen. Tippe auf Importieren.",
   imported:v=>v.n+" Rezept"+(v.n===1?"":"e")+" übernommen", invalid:"Der Text ist kein gültiger Export.",
   testLabel:"Einheit {u} mm = {w} mm breit",
   sumTxt:v=>(v.test?"Testdeckel":"Deckel")+" auf "+v.np+" Seite"+(v.np===1?"":"n")+" A4"+(v.items&&!v.test?"<br>"+v.items+" Drink"+(v.items===1?"":"s")+" × "+v.copies:""),
   rm:"{n} entfernen", printEmptyT:"Noch nichts gewählt", printEmptyD:"Wähle Drinks zum Drucken aus.", toDrinks:"Zu den Drinks",
   infoTest:"Testbogen: Balkenbreite von {a} bis {b} mm", info:"Barcode {w} × {h} mm im Kasten {bw} × {bh} mm",
-  unitOpt:"{u} mm · Barcode {w} mm breit", pdfName:"Pod-Deckel.pdf", pdfNameTest:"Pod-Deckel-Testbogen.pdf",
+  unitOpt:"{u} mm · Barcode {w} mm breit", pdfName:"Cocktail-Pods-Deckel.pdf", pdfNameTest:"Cocktail-Pods-Testbogen.pdf",
   canceled:"Abgebrochen", saveFail:"Speichern nicht möglich",
   pngTitle:"Bilder zum Speichern", pngNone:"Wähle zuerst mindestens einen Drink.", pngWait:"Wird erzeugt …",
   pngHelp:"Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf A4, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.",
@@ -895,7 +897,7 @@ en:{
   ownTitle:"My recipes", newBtn:"+ New recipe",
   ownLead:"Set the glass, spirits and water, and the barcode is created automatically. Mixers and syrup go into the glass first.",
   ioSum:"Back up and share with friends",
-  ioHelp:"“Share” sends your recipes via WhatsApp, Signal or email. On the other phone, long-press the message, choose “Share”, then “Pod Deckel”, and tap Import. Or paste the text here.",
+  ioHelp:"“Share” sends your recipes via WhatsApp, Signal or email. On the other phone, long-press the message, choose “Share”, then “Cocktail Pods”, and tap Import. Or paste the text here.",
   ioAria:"Recipes as text", ioShare:"Share", ioExp:"Copy", ioImp:"Import",
   edNew:"New recipe", edEdit:"Edit recipe",
   lName:"Name", namePh:"e.g. My Sunset", lGlass:"Glass", lSpirits:"Spirits and amount",
@@ -920,14 +922,14 @@ en:{
   ginOff:"Gin and rum share one line. Gin was turned off.", rumOff:"Gin and rum share one line. Rum was turned off.",
   saved:"Saved", savedAdded:"Saved and added to print", deleted:"Recipe deleted", copied:"Text copied",
   noShare:"No recipes to share yet.",
-  shareMsg:v=>"Pod Deckel: "+v.n+" recipe"+(v.n===1?"":"s")+" to import",
+  shareMsg:v=>"Cocktail Pods: "+v.n+" recipe"+(v.n===1?"":"s")+" to import",
   noRecipes:"The shared text doesn't contain any recipes.", received:"Recipes received. Tap Import.",
   imported:v=>v.n+" recipe"+(v.n===1?"":"s")+" imported", invalid:"This text isn't a valid export.",
   testLabel:"Unit {u} mm = {w} mm wide",
   sumTxt:v=>(v.test?"test lid":"lid")+(v.n===1?"":"s")+" on "+v.np+" A4 page"+(v.np===1?"":"s")+(v.items&&!v.test?"<br>"+v.items+" drink"+(v.items===1?"":"s")+" × "+v.copies:""),
   rm:"Remove {n}", printEmptyT:"Nothing selected yet", printEmptyD:"Pick some drinks to print.", toDrinks:"Go to drinks",
   infoTest:"Test sheet: bar width from {a} to {b} mm", info:"Barcode {w} × {h} mm in a {bw} × {bh} mm box",
-  unitOpt:"{u} mm · barcode {w} mm wide", pdfName:"Pod-Lids.pdf", pdfNameTest:"Pod-Lids-test-sheet.pdf",
+  unitOpt:"{u} mm · barcode {w} mm wide", pdfName:"Cocktail-Pods-lids.pdf", pdfNameTest:"Cocktail-Pods-test-sheet.pdf",
   canceled:"Canceled", saveFail:"Couldn't save",
   pngTitle:"Images to save", pngNone:"Pick at least one drink first.", pngWait:"Creating …",
   pngHelp:"Right-click an image and choose “Save image” (on a phone: press and hold). Print at actual size on A4, not “Fit to page”. The PDF is more precise if it's offered to you.",
@@ -943,7 +945,7 @@ function t(k,v){
   return v?s.replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s;
 }
 function applyI18n(){
-  document.title="Pod Deckel";
+  document.title="Cocktail Pods";
   $$("[data-i18n]").forEach(e=>{e.textContent=t(e.dataset.i18n)});
   $$("[data-i18n-html]").forEach(e=>{e.innerHTML=t(e.dataset.i18nHtml)});
   $$("[data-i18n-ph]").forEach(e=>{e.placeholder=t(e.dataset.i18nPh)});
@@ -1594,10 +1596,6 @@ async function checkUpdate(){
   }catch(e){}
 }
 /* ---------- Start ---------- */
-(()=>{
-  const code=364962861, bx=BOX.cx-BOX.w/2+BOX.line/2, by=BOX.cy-BOX.h/2+BOX.line/2;
-  $("#logo").innerHTML='<path d="'+LID_D+'" fill="currentColor"/><rect x="'+bx+'" y="'+by+'" width="'+(BOX.w-BOX.line)+'" height="'+(BOX.h-BOX.line)+'" rx="1" fill="none" stroke="var(--hero-ink)" stroke-width="1.6"/><path d="'+barPath(code,UNIT0)+'" fill="var(--hero-ink)"/><path d="'+polyD(iconPolys("Shaker",39.9,50.4,7.5))+'" fill="#e0902b"/>';
-})();
 buildEditor();
 renderGrid(); renderOwn(); updateBadge(); show("drinks");
 /* Kurze Einführung, nur beim ersten Start */
