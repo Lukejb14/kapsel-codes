@@ -755,7 +755,7 @@ const DRINKS=[
 ["Uptown Rocks","Gin","Lowball",67158377],
 ["Whiskey Smash","Whiskey","Lowball",155242529],
 ["Whiskey Sour","Whiskey","Lowball",54579233],
-["White Snagria","Rum","Highball",276873835],
+["White Sangria","Rum","Highball",276873835],
 ["Winter Pear-Adise","Gin","Shaker",612417837],
 ["Winter White Cosmo","Vodka","Shaker",566289453],
 ["Witch's Heart","Vodka","Shaker",21029893],
@@ -1067,7 +1067,7 @@ const mkDrink=d=>({key:"d"+d[3],name:d[0],code:d[3],glass:d[2],note:"",custom:fa
 const DR=DRINKS.map(mkDrink).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 const COSMO="d364962861";
 /* Mixer-Set: Sorte, Vorbild-Drink, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
-const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Snagria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
+const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Sangria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
 const MIXCOL=["#e8913a","#a8d63c","#f2b134","#7fcf4a","#ff8a4c","#f3dfa0","#2bb5e8","#5fcf86","#c3de48","#b3263e","#e03a6e","#ead36a","#d9a05b","#ff7a9a"];
 const MX=MIXMAP.map(([n,b,kd],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:kd===2?d.code%4194304:d.code,glass:d.glass,note:t("mixNote"),custom:false,sp:d.sp,mix:true,base:b,kind:kd,color:MIXCOL[i]}});
 const kindTxt=k=>t("kind"+(k===1?1:k===0?0:2));
