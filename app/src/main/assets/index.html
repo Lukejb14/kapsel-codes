@@ -398,7 +398,7 @@ body.lock{overflow:hidden}
   <header class="top">
     <div class="brand">
       <svg viewBox="18 18 72 72" aria-hidden="true" id="logo"><defs><linearGradient id="logobg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd0c0"/><stop offset="1" stop-color="#127a70"/></linearGradient></defs><rect x="18" y="18" width="72" height="72" fill="url(#logobg)"/><path d="M58 36a18 18 0 1 0 0 36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M56 36h9a9.5 9.5 0 0 1 0 19h-9v17" fill="none" stroke="#0a2523" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="73" cy="70" r="5" fill="#f2a541"/></svg>
-      <div><h1>Cocktail Pods</h1><p id="sub" data-i18n="sub">Für das 20er Mix-Set</p></div>
+      <div><h1>Cocktail Pods</h1></div>
     </div>
     <nav class="dnav" aria-label="Bereiche" data-i18n-aria="navAria">
       <button type="button" data-tab="drinks"><span data-i18n="tabDrinks">Drinks</span></button>
@@ -1578,7 +1578,6 @@ window.onUpd=(p,s)=>{
 async function checkUpdate(){
   try{
     const ver=Android.version(), repo=Android.repo(), cur=parseInt(String(ver).split(".").pop(),10);
-    $("#sub").textContent=t("ver",{v:ver});
     if(!repo||!cur) return;
     const r=await fetch("https://api.github.com/repos/"+repo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok) return;
