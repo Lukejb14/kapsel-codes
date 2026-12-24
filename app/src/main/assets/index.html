@@ -327,7 +327,7 @@ input[type=range]:disabled{opacity:.35}
 .prevhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin:30px 0 12px}
 .prevhead p{color:var(--muted);font-size:14px}
 .pages{--k:.8;overflow-x:auto;padding-bottom:8px}
-.page{position:relative;width:calc(210mm*var(--k));height:calc(297mm*var(--k));background:#fff;border:1px solid var(--line);margin:0 auto 18px;flex:none;border-radius:3px;box-shadow:0 12px 30px -12px rgba(0,0,0,.35)}
+.page{position:relative;width:calc(var(--pw,210)*1mm*var(--k));height:calc(var(--ph,297)*1mm*var(--k));background:#fff;border:1px solid var(--line);margin:0 auto 18px;flex:none;border-radius:3px;box-shadow:0 12px 30px -12px rgba(0,0,0,.35)}
 .pgs{position:absolute;inset:0}
 .cell{position:absolute;left:calc(var(--x)*1mm*var(--k));top:calc(var(--y)*1mm*var(--k));width:calc(79mm*var(--k));height:calc(65mm*var(--k))}
 .cell svg{display:block;width:100%;height:100%}
@@ -382,7 +382,6 @@ body.lock{overflow:hidden}
 }
 @keyframes popin{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 @media print{
-  @page{size:A4;margin:0}
   .top,.tabbar,.shw,.toast,.nopv,.prevhead,.pngs,.pvbar,.view:not(#v-print){display:none!important}
   body{background:#fff}
   body::before{display:none}
@@ -393,6 +392,7 @@ body.lock{overflow:hidden}
 @media print{html{background:#fff}.view,.page{animation:none!important;box-shadow:none!important;border-radius:0!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
+<style id="pagesize">@media print{@page{size:A4;margin:0}}</style>
 
 <div class="wrap" id="app">
   <header class="top">
@@ -522,6 +522,10 @@ body.lock{overflow:hidden}
           <div class="fld">
             <span class="lbl" data-i18n="lCopies">Kopien je Drink</span>
             <div class="step"><button type="button" id="cm" aria-label="Weniger" data-i18n-aria="less">−</button><input id="copies" inputmode="numeric" aria-label="Kopien je Drink" data-i18n-aria="lCopies"><button type="button" id="cp" aria-label="Mehr" data-i18n-aria="more">+</button></div>
+          </div>
+          <div class="fld">
+            <label class="lbl" for="paper" data-i18n="paperLbl">Papier</label>
+            <select id="paper"><option value="a4" data-i18n="paperA4">A4 (8 Deckel pro Seite)</option><option value="letter" data-i18n="paperLetter">US Letter (6 Deckel pro Seite)</option></select>
           </div>
           <div class="fld">
             <label class="lbl" for="scale" data-i18n="scaleLbl">Druckgröße anpassen</label>
@@ -661,11 +665,19 @@ const FIT=(()=>{
   return {d,poly};
 })();
 const LID_D=FIT.d, LID_POLY=FIT.poly;
-/* A4-Bogen: 2 Spalten, 4 Reihen */
-const PAGE={w:210,h:297,cols:2,rows:4,gx:6,gy:5};
-PAGE.per=PAGE.cols*PAGE.rows;
-PAGE.x0=(PAGE.w-(PAGE.cols*LID_W+(PAGE.cols-1)*PAGE.gx))/2;
-PAGE.y0=(PAGE.h-(PAGE.rows*LID_H+(PAGE.rows-1)*PAGE.gy))/2;
+/* Druckbogen: A4 mit 2 x 4 Deckeln, US-Letter ist kürzer und fasst 2 x 3 */
+const PAPERS={
+  a4:{name:"A4",w:210,h:297,rows:4,pw:2480,ph:3508,css:"A4"},
+  letter:{name:"Letter",w:215.9,h:279.4,rows:3,pw:2550,ph:3300,css:"letter"}
+};
+const PAGE={cols:2,gx:6,gy:5};
+function setPaper(id){
+  Object.assign(PAGE,PAPERS[id],{id});
+  PAGE.per=PAGE.cols*PAGE.rows;
+  PAGE.x0=(PAGE.w-(PAGE.cols*LID_W+(PAGE.cols-1)*PAGE.gx))/2;
+  PAGE.y0=(PAGE.h-(PAGE.rows*LID_H+(PAGE.rows-1)*PAGE.gy))/2;
+}
+setPaper("a4");
 function slot(i){const c=i%PAGE.cols, r=Math.floor(i/PAGE.cols); return {x:PAGE.x0+c*(LID_W+PAGE.gx), y:PAGE.y0+r*(LID_H+PAGE.gy)};}
 function barGeom(u){
   const x0=BOX.cx-34*u;
@@ -790,7 +802,7 @@ de:{
   sub:"Für das 20er Mix-Set", ver:"Für das 20er Mix-Set · Version {v}", navAria:"Bereiche",
   tabDrinks:"Drinks", tabOwn:"Eigene", tabPrint:"Druck",
   updGo:"Jetzt aktualisieren", close:"Schließen", back:"← Zurück",
-  pvHelp:"Drucken mit Strg+P (Mac: ⌘P), Papier A4, Skalierung 100 %, ohne Ränder anpassen.",
+  pvHelp:"Drucken mit Strg+P (Mac: ⌘P), Papier {paper}, Skalierung 100 %, ohne Ränder anpassen.",
   areaAria:"Bereich", search:"Drink suchen", sort:"Sorte", sortAria:"Sorte: {s}", allSorts:"Alle Sorten",
   areaMine:"Mix-Set", areaAll:"Alle Drinks", areaSel:"Gewählt",
   introTitle:"So geht's", intro1:"Drinks antippen, die du drucken willst. Sie bekommen einen Haken.",
@@ -814,7 +826,7 @@ de:{
   favAdd:"{n} merken", favRm:"{n} nicht mehr merken", favEmptyT:"Noch keine Favoriten", favEmptyD:"Tippe bei einem Drink auf ☆, dann landet er hier.",
   shFav:"☆ Merken", shUnfav:"★ Gemerkt",
   phTitle:"So druckst du richtig",
-  ph2:"<b>Immer in Originalgröße:</b> Papier A4, Skalierung 100 % bzw. „Tatsächliche Größe“. Nie „An Seite anpassen“, sonst stimmt der Barcode nicht.",
+  ph2:"<b>Immer in Originalgröße:</b> Papier {paper}, Skalierung 100 % bzw. „Tatsächliche Größe“. Nie „An Seite anpassen“, sonst stimmt der Barcode nicht.",
   ph4:"<b>Sauber drucken:</b> beste Qualität, schwarz, auf weißem Papier oder Etikettenpapier. Blasse oder verschmierte Balken werden oft nicht gelesen.",
   ph5:"<b>Ausschneiden und aufkleben:</b> an der grauen Linie entlang schneiden, glatt aufkleben, den Barcode nicht knicken.",
   ph6:"Prüfen ohne Maschine: Mit <b>Deckel scannen</b> (Knopf oben) siehst du, ob ein gedruckter Barcode lesbar ist. Die Maschine kann trotzdem strenger sein.",
@@ -833,8 +845,8 @@ de:{
   noteHelp:"Steht klein unter dem Glas. Die Maschine liest es nicht.", lTpl:"Werte von einem Drink übernehmen",
   del:"Löschen", delSure:"Wirklich löschen?", save:"Speichern",
   lCopies:"Kopien je Drink", less:"Weniger", more:"Mehr", cuts:"Schnittlinie mitdrucken",
-  scaleLbl:"Druckgröße anpassen", scaleHelp:"Der runde Teil des gedruckten Deckels muss 65 mm hoch sein. Zu klein: höherer Wert. Zu groß: kleinerer Wert. 1 mm sind etwa 1,5 %.", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
-  png:"Als Bilder zum Speichern (A4)", pv:"Druckansicht öffnen",
+  paperLbl:"Papier", paperA4:"A4 (8 Deckel pro Seite)", paperLetter:"US Letter (6 Deckel pro Seite)", scaleLbl:"Druckgröße anpassen", scaleHelp:"Der runde Teil des gedruckten Deckels muss 65 mm hoch sein. Zu klein: höherer Wert. Zu groß: kleinerer Wert. 1 mm sind etwa 1,5 %.", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
+  png:"Als Bilder zum Speichern ({paper})", pv:"Druckansicht öffnen",
   printHelp:"Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.", prevTitle:"Vorschau der Bögen",
   waterOnly:"nur Wasser", lidAria:"Deckel {n}", mixNote:"2 Fläschchen vorher ins Glas",
   kind1:"genau", kind0:"ähnlich", kind2:"Vorlage", myDrink:"Eigener Drink", mineSuffix:" (eigen)",
@@ -852,14 +864,14 @@ de:{
   noRecipes:"Der geteilte Text enthält keine Rezepte.", received:"Rezepte empfangen. Tippe auf Importieren.",
   imported:v=>v.n+" Rezept"+(v.n===1?"":"e")+" übernommen", invalid:"Der Text ist kein gültiger Export.",
   
-  sumTxt:v=>"Deckel auf "+v.np+" Seite"+(v.np===1?"":"n")+" A4"+(v.items?"<br>"+v.items+" Drink"+(v.items===1?"":"s")+" × "+v.copies:""),
+  sumTxt:v=>"Deckel auf "+v.np+" Seite"+(v.np===1?"":"n")+" "+PAGE.name+(v.items?"<br>"+v.items+" Drink"+(v.items===1?"":"s")+" × "+v.copies:""),
   rm:"{n} entfernen", printEmptyT:"Noch nichts gewählt", printEmptyD:"Wähle Drinks zum Drucken aus.", toDrinks:"Zu den Drinks",
   info:"Barcode {w} × {h} mm im Kasten {bw} × {bh} mm",
   pdfName:"Cocktail-Pods-Deckel.pdf", 
   canceled:"Abgebrochen", saveFail:"Speichern nicht möglich",
   pngTitle:"Bilder zum Speichern", pngNone:"Wähle zuerst mindestens einen Drink.", pngWait:"Wird erzeugt …",
-  pngHelp:"Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf A4, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.",
-  pngAlt:"Bogen Seite {i}", pngCap:"Seite {i} von {n} · {w} × {h} Pixel, 300 dpi, A4",
+  pngHelp:"Rechtsklick auf ein Bild und „Bild speichern“ (am Handy: gedrückt halten). Drucken in Originalgröße auf {paper}, nicht „An Seite anpassen“. Das PDF ist genauer, wenn es bei dir angeboten wird.",
+  pngAlt:"Bogen Seite {i}", pngCap:"Seite {i} von {n} · {w} × {h} Pixel, 300 dpi, {paper}",
   pngFail:"Die Bilder konnten in diesem Browser nicht erzeugt werden. Nutze die Druckansicht.",
   updLoad:"Lade Update … {p} %", updInstall:"Wird installiert … Die App startet gleich neu.",
   updConfirm:"Bitte die Android-Abfrage mit „Aktualisieren“ bestätigen.", updDone:"Fertig. Die App startet neu.",
@@ -869,7 +881,7 @@ en:{
   sub:"For the 20-pack Mix Set", ver:"For the 20-pack Mix Set · Version {v}", navAria:"Sections",
   tabDrinks:"Drinks", tabOwn:"My recipes", tabPrint:"Print",
   updGo:"Update now", close:"Close", back:"← Back",
-  pvHelp:"Print with Ctrl+P (Mac: ⌘P): A4 paper, 100% scale, don't fit to page.",
+  pvHelp:"Print with Ctrl+P (Mac: ⌘P): {paper} paper, 100% scale, don't fit to page.",
   areaAria:"List", search:"Search drinks", sort:"Spirit", sortAria:"Spirit: {s}", allSorts:"All spirits",
   areaMine:"Mix Set", areaAll:"All drinks", areaSel:"Selected",
   introTitle:"How it works", intro1:"Tap the drinks you want to print. They get a check mark.",
@@ -893,7 +905,7 @@ en:{
   favAdd:"Add {n} to favorites", favRm:"Remove {n} from favorites", favEmptyT:"No favorites yet", favEmptyD:"Tap ☆ on a drink to collect it here.",
   shFav:"☆ Favorite", shUnfav:"★ Favorite",
   phTitle:"How to print correctly",
-  ph2:"<b>Always print at actual size:</b> A4 paper, 100% scale or \u201cActual size\u201d. Never \u201cFit to page\u201d, or the barcode will be off.",
+  ph2:"<b>Always print at actual size:</b> {paper} paper, 100% scale or \u201cActual size\u201d. Never \u201cFit to page\u201d, or the barcode will be off.",
   ph4:"<b>Print cleanly:</b> best quality, black, on white paper or label paper. Faint or smudged bars often can't be read.",
   ph5:"<b>Cut and stick:</b> cut along the gray line, stick it on flat, and don't bend the barcode.",
   ph6:"Check without the machine: <b>Scan a lid</b> (button at the top) tells you whether a printed barcode is readable. The machine may still be stricter.",
@@ -912,8 +924,8 @@ en:{
   noteHelp:"Printed small below the glass. The machine doesn't read it.", lTpl:"Copy values from a drink",
   del:"Delete", delSure:"Really delete?", save:"Save",
   lCopies:"Copies per drink", less:"Fewer", more:"More", cuts:"Print cut lines",
-  scaleLbl:"Adjust print size", scaleHelp:"The round part of the printed lid must be 65 mm high. Too small: higher value. Too big: lower value. 1 mm is about 1.5%.", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
-  png:"Save as images (A4)", pv:"Open print view",
+  paperLbl:"Paper", paperA4:"A4 (8 lids per page)", paperLetter:"US Letter (6 lids per page)", scaleLbl:"Adjust print size", scaleHelp:"The round part of the printed lid must be 65 mm high. Too small: higher value. Too big: lower value. 1 mm is about 1.5%.", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
+  png:"Save as images ({paper})", pv:"Open print view",
   printHelp:"Always print at 100% or “Actual size”, never “Fit to page”.", prevTitle:"Sheet preview",
   waterOnly:"water only", lidAria:"Lid {n}", mixNote:"Pour 2 mini bottles in first",
   kind1:"exact", kind0:"similar", kind2:"template", myDrink:"My drink", mineSuffix:" (custom)",
@@ -931,14 +943,14 @@ en:{
   noRecipes:"The shared text doesn't contain any recipes.", received:"Recipes received. Tap Import.",
   imported:v=>v.n+" recipe"+(v.n===1?"":"s")+" imported", invalid:"This text isn't a valid export.",
   
-  sumTxt:v=>"lid"+(v.n===1?"":"s")+" on "+v.np+" A4 page"+(v.np===1?"":"s")+(v.items?"<br>"+v.items+" drink"+(v.items===1?"":"s")+" × "+v.copies:""),
+  sumTxt:v=>"lid"+(v.n===1?"":"s")+" on "+v.np+" "+PAGE.name+" page"+(v.np===1?"":"s")+(v.items?"<br>"+v.items+" drink"+(v.items===1?"":"s")+" × "+v.copies:""),
   rm:"Remove {n}", printEmptyT:"Nothing selected yet", printEmptyD:"Pick some drinks to print.", toDrinks:"Go to drinks",
   info:"Barcode {w} × {h} mm in a {bw} × {bh} mm box",
   pdfName:"Cocktail-Pods-lids.pdf", 
   canceled:"Canceled", saveFail:"Couldn't save",
   pngTitle:"Images to save", pngNone:"Pick at least one drink first.", pngWait:"Creating …",
-  pngHelp:"Right-click an image and choose “Save image” (on a phone: press and hold). Print at actual size on A4, not “Fit to page”. The PDF is more precise if it's offered to you.",
-  pngAlt:"Sheet page {i}", pngCap:"Page {i} of {n} · {w} × {h} pixels, 300 dpi, A4",
+  pngHelp:"Right-click an image and choose “Save image” (on a phone: press and hold). Print at actual size on {paper}, not “Fit to page”. The PDF is more precise if it's offered to you.",
+  pngAlt:"Sheet page {i}", pngCap:"Page {i} of {n} · {w} × {h} pixels, 300 dpi, {paper}",
   pngFail:"The images couldn't be created in this browser. Use the print view instead.",
   updLoad:"Downloading update … {p}%", updInstall:"Installing … The app will restart shortly.",
   updConfirm:"Please confirm the Android prompt with “Update”.", updDone:"Done. The app is restarting.",
@@ -947,6 +959,7 @@ en:{
 function t(k,v){
   const s=k in T[LANG]?T[LANG][k]:(k in T.de?T.de[k]:k);
   if(typeof s==="function") return s(v||{});
+  if(s.includes("{paper}")) v={...v,paper:PAGE.name};
   return v?s.replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s;
 }
 function applyI18n(){
@@ -1079,7 +1092,7 @@ const mkCustom=r=>({key:"c"+r.id,name:r.name||t("myDrink"),code:encode(r),glass:
 const allItems=()=>[...MX,...DR,...RECIPES.map(mkCustom)];
 const byKey=k=>allItems().find(i=>i.key===k);
 const KEY="bartesian-state-v4", RKEY="bartesian-rezepte-v1";
-const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,scale:SCALE0,dl:null,sheet:null,edit:false};
+const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,scale:SCALE0,paper:null,dl:null,sheet:null,edit:false};
 function cleanRecipe(r){
   if(!r||typeof r!=="object") return null;
   const sp={}; SPK.forEach(k=>{const s=(r.sp&&r.sp[k])||{};sp[k]={on:!!s.on,amt:Math.min(7,Math.max(0,Math.round(+s.amt)||0))}});
@@ -1100,9 +1113,25 @@ try{
     if(typeof r.copies==="number") S.copies=Math.min(20,Math.max(1,r.copies));
     if(typeof r.cuts==="boolean") S.cuts=r.cuts;
     if(SCALES.includes(r.scale)) S.scale=r.scale;
+    if(typeof r.paper==="string"&&Object.hasOwn(PAPERS,r.paper)) S.paper=r.paper;
   }
 }catch(e){}
-const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,scale:S.scale,sel:[...S.sel]}));
+const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,scale:S.scale,paper:S.paper,sel:[...S.sel]}));
+/* Ohne eigene Wahl: Letter für USA, Kanada und Mexiko. Viele nutzen „en-US“ auch anderswo, darum zählt die Zeitzone mit. */
+function autoPaper(){
+  let tz=""; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+  return /-(US|CA|MX)\b/i.test(navigator.language||"")&&/^(America|US|Canada|Mexico|Pacific\/Honolulu)/.test(tz)?"letter":"a4";
+}
+function applyPaper(){
+  setPaper(S.paper||autoPaper());
+  $("#paper").value=PAGE.id;
+  $("#pages").style.setProperty("--pw",PAGE.w); $("#pages").style.setProperty("--ph",PAGE.h);
+  $("#pagesize").textContent="@media print{@page{size:"+PAGE.css+";margin:0}}";
+  const has=k=>String(T[LANG][k]).includes("{paper}");
+  $$("[data-i18n]").forEach(e=>{if(has(e.dataset.i18n)) e.textContent=t(e.dataset.i18n)});
+  $$("[data-i18n-html]").forEach(e=>{if(has(e.dataset.i18nHtml)) e.innerHTML=t(e.dataset.i18nHtml)});
+}
+applyPaper();
 const saveR=()=>lsSet(RKEY,JSON.stringify(RECIPES));
 const chosen=()=>allItems().filter(i=>S.sel.has(i.key));
 
@@ -1395,6 +1424,7 @@ $("#cp").onclick=()=>setCopies(S.copies+1);
 $("#copies").addEventListener("change",e=>setCopies(parseInt(e.target.value,10)));
 $("#cuts").addEventListener("change",e=>{S.cuts=e.target.checked;save();renderPrint()});
 $("#scale").addEventListener("change",e=>{S.scale=+e.target.value;save();renderPrint()});
+$("#paper").addEventListener("change",e=>{S.paper=e.target.value;applyPaper();$("#pngs").hidden=true;save();renderPrint()});
 $("#pv").onclick=()=>{$("#app").classList.add("printview");window.scrollTo(0,0)};
 $("#back").onclick=()=>$("#app").classList.remove("printview");
 
@@ -1465,7 +1495,7 @@ async function nativePdf(print){
   const cells=sheetCells(); if(!cells.length) return;
   const name=t("pdfName");
   const data=await toB64(makePdf(paginate(cells)));
-  if(print) Android.printPdf(name,data); else Android.savePdf(name,data);
+  if(print) Android.printPdf(name,data,PAGE.id==="letter"); else Android.savePdf(name,data);
 }
 $("#prt").onclick=()=>{nativePdf(true)};
 $("#pdf").onclick=async()=>{
@@ -1483,8 +1513,8 @@ $("#pdf").onclick=async()=>{
   setTimeout(()=>{btn.textContent=old},2500);
 };
 
-/* ---------- PNG-Seiten (300 dpi, A4) ---------- */
-const DPI=300, PXMM=DPI/25.4, PW=2480, PH=3508;
+/* ---------- PNG-Seiten (300 dpi) ---------- */
+const DPI=300, PXMM=DPI/25.4;
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return (c^0xFFFFFFFF)>>>0}
 function withDpi(buf){
   const src=new Uint8Array(buf), ppm=Math.round(DPI/0.0254);
@@ -1525,15 +1555,15 @@ async function makePngs(){
   box.innerHTML='<h2>'+t("pngTitle")+'</h2><p class="help">'+t("pngWait")+'</p>';
   try{await document.fonts.load("600 20px Inter")}catch(e){}
   const pages=paginate(cells);
-  const cv=document.createElement("canvas"); cv.width=PW; cv.height=PH;
+  const cv=document.createElement("canvas"); cv.width=PAGE.pw; cv.height=PAGE.ph;
   const ctx=cv.getContext("2d");
   let html='<h2>'+t("pngTitle")+'</h2><p class="help">'+esc(t("pngHelp"))+'</p>';
   for(let i=0;i<pages.length;i++){
-    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,PW,PH);
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,PAGE.pw,PAGE.ph);
     pages[i].forEach((c,j)=>{const s=slot(j);drawCell(ctx,c,s.x,s.y)});
     const blob=await canvasBlob(cv);
     const url=URL.createObjectURL(new Blob([withDpi(await blob.arrayBuffer())],{type:"image/png"}));
-    html+='<figure><img src="'+url+'" alt="'+t("pngAlt",{i:i+1})+'"><figcaption>'+t("pngCap",{i:i+1,n:pages.length,w:PW,h:PH})+'</figcaption></figure>';
+    html+='<figure><img src="'+url+'" alt="'+t("pngAlt",{i:i+1})+'"><figcaption>'+t("pngCap",{i:i+1,n:pages.length,w:PAGE.pw,h:PAGE.ph})+'</figcaption></figure>';
   }
   box.innerHTML=html;
   box.scrollIntoView({behavior:"smooth",block:"start"});

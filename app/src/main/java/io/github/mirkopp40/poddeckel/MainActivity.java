@@ -438,7 +438,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void printPdf(final String name, String base64) {
+        public void printPdf(final String name, String base64, final boolean letter) {
             final byte[] data;
             try {
                 data = Base64.decode(base64, Base64.DEFAULT);
@@ -451,7 +451,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
                     PrintAttributes attrs = new PrintAttributes.Builder()
-                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setMediaSize(letter ? PrintAttributes.MediaSize.NA_LETTER : PrintAttributes.MediaSize.ISO_A4)
                             .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                             .build();
                     pm.print(name, new PdfAdapter(name, data), attrs);
