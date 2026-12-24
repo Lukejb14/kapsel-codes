@@ -328,6 +328,7 @@ input[type=range]:disabled{opacity:.35}
 .prevhead p{color:var(--muted);font-size:14px}
 .pages{--k:.8;overflow-x:auto;padding-bottom:8px}
 .page{position:relative;width:calc(210mm*var(--k));height:calc(297mm*var(--k));background:#fff;border:1px solid var(--line);margin:0 auto 18px;flex:none;border-radius:3px;box-shadow:0 12px 30px -12px rgba(0,0,0,.35)}
+.pgs{position:absolute;inset:0}
 .cell{position:absolute;left:calc(var(--x)*1mm*var(--k));top:calc(var(--y)*1mm*var(--k));width:calc(79mm*var(--k));height:calc(65mm*var(--k))}
 .cell svg{display:block;width:100%;height:100%}
 .tl{position:absolute;left:0;right:0;top:calc(66mm*var(--k));text-align:center;font:500 calc(2.3mm*var(--k)) Inter,Arial,sans-serif;color:#333;white-space:nowrap}
@@ -523,6 +524,11 @@ body.lock{overflow:hidden}
             <span class="lbl" data-i18n="lCopies">Kopien je Drink</span>
             <div class="step"><button type="button" id="cm" aria-label="Weniger" data-i18n-aria="less">−</button><input id="copies" inputmode="numeric" aria-label="Kopien je Drink" data-i18n-aria="lCopies"><button type="button" id="cp" aria-label="Mehr" data-i18n-aria="more">+</button></div>
           </div>
+          <div class="fld">
+            <label class="lbl" for="scale" data-i18n="scaleLbl">Druckgröße anpassen</label>
+            <select id="scale"></select>
+            <p class="help" data-i18n="scaleHelp">Der runde Teil des gedruckten Deckels muss 65 mm hoch sein. Zu klein: höherer Wert. Zu groß: kleinerer Wert. 1 mm sind etwa 1,5 %.</p>
+          </div>
           <label class="sw2"><span data-i18n="cuts">Schnittlinie mitdrucken</span><input id="cuts" type="checkbox"></label>
           <label class="sw2"><span data-i18n="test">Testbogen für die Strichstärke</span><input id="test" type="checkbox"></label>
           <div class="fld" id="testbox" hidden>
@@ -642,12 +648,14 @@ function decode(code){
   };
 }
 /* Deckel in Millimetern: großer Kreis plus Lasche, gemessen am Foto, 79 x 65 mm */
-const G={cx:46.6,cy:32.5,R:32.3,tx:8.3,r:8.05};
-const BOX={cx:43.7,cy:41.8,w:26,h:14,line:0.4};
+const G={cx:46.5,cy:32.5,R:32.5,tx:8.3,r:8.05};
+const BOX={cx:43.7,cy:41.8,w:27.4,h:14,line:0.4};
 const NAME={y:33.1,maxW:44,fs:2.5,ls:0.08};
-const BAR_H=13.2, UNIT0=0.19;
+const BAR_H=13.2, UNIT0=0.2;
 /* Drucker machen jeden Strich breiter: jeder Balken wird vorab um THIN0 mm schmaler gezeichnet, seine Mitte bleibt */
-const THIN0=0.1, BAR_MIN=0.05;
+const THIN0=0.08, BAR_MIN=0.13;
+/* Viele Drucker verkleinern die Seite auf ihren bedruckbaren Bereich. SCALE0 (Prozent) gleicht das aus. */
+const SCALE0=104, SCALES=[98,99,100,101,102,103,104,105,106];
 const LID_W=79, LID_H=65;
 const FIT=(()=>{
   const D=G.cx-G.tx, s=(G.R-G.r)/D, c=Math.sqrt(1-s*s);
@@ -835,7 +843,7 @@ de:{
   del:"Löschen", delSure:"Wirklich löschen?", save:"Speichern",
   lCopies:"Kopien je Drink", less:"Weniger", more:"Mehr", cuts:"Schnittlinie mitdrucken", test:"Testbogen für die Strichstärke",
   testHelp:"Druckt den ersten Drink 8 Mal mit unterschiedlich dünnen Strichen. Nimm den Deckel, der dem Original am ähnlichsten sieht, und stelle seinen Wert hier ein.",
-  thinLbl:"Striche dünner drucken", thinOpt:"{n} mm dünner", unitLbl:"Breite des ganzen Barcodes", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
+  scaleLbl:"Druckgröße anpassen", scaleHelp:"Der runde Teil des gedruckten Deckels muss 65 mm hoch sein. Zu klein: höherer Wert. Zu groß: kleinerer Wert. 1 mm sind etwa 1,5 %.", thinLbl:"Striche dünner drucken", thinOpt:"{n} mm dünner", unitLbl:"Breite des ganzen Barcodes", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
   png:"Als Bilder zum Speichern (A4)", pv:"Druckansicht öffnen",
   printHelp:"Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.", prevTitle:"Vorschau der Bögen",
   waterOnly:"nur Wasser", lidAria:"Deckel {n}", mixNote:"2 Fläschchen vorher ins Glas",
@@ -915,7 +923,7 @@ en:{
   del:"Delete", delSure:"Really delete?", save:"Save",
   lCopies:"Copies per drink", less:"Fewer", more:"More", cuts:"Print cut lines", test:"Test sheet for bar thickness",
   testHelp:"Prints the first drink 8 times with thinner and thinner bars. Pick the lid that looks most like the original and set its value here.",
-  thinLbl:"Print bars thinner", thinOpt:"{n} mm thinner", unitLbl:"Width of the whole barcode", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
+  scaleLbl:"Adjust print size", scaleHelp:"The round part of the printed lid must be 65 mm high. Too small: higher value. Too big: lower value. 1 mm is about 1.5%.", thinLbl:"Print bars thinner", thinOpt:"{n} mm thinner", unitLbl:"Width of the whole barcode", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
   png:"Save as images (A4)", pv:"Open print view",
   printHelp:"Always print at 100% or “Actual size”, never “Fit to page”.", prevTitle:"Sheet preview",
   waterOnly:"water only", lidAria:"Lid {n}", mixNote:"Pour 2 mini bottles in first",
@@ -1084,7 +1092,7 @@ const mkCustom=r=>({key:"c"+r.id,name:r.name||t("myDrink"),code:encode(r),glass:
 const allItems=()=>[...MX,...DR,...RECIPES.map(mkCustom)];
 const byKey=k=>allItems().find(i=>i.key===k);
 const KEY="bartesian-state-v4", RKEY="bartesian-rezepte-v1";
-const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,test:false,unit:UNIT0,thin:THIN0,dl:null,sheet:null,edit:false};
+const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,test:false,unit:UNIT0,thin:THIN0,scale:SCALE0,dl:null,sheet:null,edit:false};
 function cleanRecipe(r){
   if(!r||typeof r!=="object") return null;
   const sp={}; SPK.forEach(k=>{const s=(r.sp&&r.sp[k])||{};sp[k]={on:!!s.on,amt:Math.min(7,Math.max(0,Math.round(+s.amt)||0))}});
@@ -1104,11 +1112,11 @@ try{
     S.sel=new Set((r.sel||[]).filter(k=>keys.has(k)));
     if(typeof r.copies==="number") S.copies=Math.min(20,Math.max(1,r.copies));
     if(typeof r.cuts==="boolean") S.cuts=r.cuts;
-    /* Breiten aus alten Versionen (ohne thin) galten für zu dicke Striche und werden nicht übernommen */
-    if(THINS.includes(r.thin)){S.thin=r.thin; if(UNITS.includes(r.unit)) S.unit=r.unit;}
+    /* Werte aus alten Versionen (ohne scale) galten für zu klein gedruckte Deckel und werden nicht übernommen */
+    if(SCALES.includes(r.scale)){S.scale=r.scale; if(THINS.includes(r.thin)) S.thin=r.thin; if(UNITS.includes(r.unit)) S.unit=r.unit;}
   }
 }catch(e){}
-const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,unit:S.unit,thin:S.thin,sel:[...S.sel]}));
+const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,unit:S.unit,thin:S.thin,scale:S.scale,sel:[...S.sel]}));
 const saveR=()=>lsSet(RKEY,JSON.stringify(RECIPES));
 const chosen=()=>allItems().filter(i=>S.sel.has(i.key));
 
@@ -1388,9 +1396,9 @@ function renderPrint(){
   $("#pchips").innerHTML=items.map(i=>'<button type="button" data-rm="'+i.key+'" aria-label="'+esc(t("rm",{n:i.name}))+'"><span>'+esc(i.name)+'</span><i>×</i></button>').join("");
   let html="";
   pages.forEach(pg=>{
-    html+='<div class="page">';
+    html+='<div class="page"><div class="pgs" style="transform:scale('+S.scale/100+')">';
     pg.forEach((c,i)=>{const s=slot(i);html+='<div class="cell" style="--x:'+s.x+';--y:'+s.y+'">'+lidSvg(c.it,c.u,S.cuts,c.thin)+(c.label?'<div class="tl">'+esc(c.label)+'</div>':'')+'</div>'});
-    html+='</div>';
+    html+='</div></div>';
   });
   $("#pages").innerHTML=html||'<div class="empty"><b>'+t("printEmptyT")+'</b>'+t("printEmptyD")+'<br><button type="button" class="primary" id="togo">'+t("toDrinks")+'</button></div>';
   const tg=$("#togo"); if(tg) tg.onclick=()=>show("drinks");
@@ -1398,6 +1406,7 @@ function renderPrint(){
   $("#testbox").hidden=!S.test;
   $("#copies").value=S.copies; $("#cuts").checked=S.cuts; $("#test").checked=S.test;
   $("#unit").innerHTML=UNITS.map(u=>'<option value="'+u+'"'+(u===S.unit?' selected':'')+'>'+t("unitOpt",{u:de(u,2),w:de(68*u)})+'</option>').join("");
+  $("#scale").innerHTML=SCALES.map(v=>'<option value="'+v+'"'+(v===S.scale?' selected':'')+'>'+v+' %</option>').join("");
   $("#thin").innerHTML=THINS.map(v=>'<option value="'+v+'"'+(v===S.thin?' selected':'')+'>'+t("thinOpt",{n:de(v,2)})+'</option>').join("");
   ["pdf","prt","png","pv"].forEach(id=>{const b=$("#"+id); if(!b.hidden) b.disabled=!n});
 }
@@ -1409,6 +1418,7 @@ $("#copies").addEventListener("change",e=>setCopies(parseInt(e.target.value,10))
 $("#cuts").addEventListener("change",e=>{S.cuts=e.target.checked;save();renderPrint()});
 $("#test").addEventListener("change",e=>{S.test=e.target.checked;renderPrint()});
 $("#unit").addEventListener("change",e=>{S.unit=parseFloat(e.target.value);save();renderPrint()});
+$("#scale").addEventListener("change",e=>{S.scale=+e.target.value;save();renderPrint()});
 $("#thin").addEventListener("change",e=>{S.thin=parseFloat(e.target.value);save();renderPrint()});
 $("#pv").onclick=()=>{$("#app").classList.add("printview");window.scrollTo(0,0)};
 $("#back").onclick=()=>$("#app").classList.remove("printview");
@@ -1451,8 +1461,10 @@ function makePdf(pages){
   obj(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>(4+2*i)+" 0 R").join(" ")+"] /Count "+np+" >>");
   obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   pages.forEach((cells,i)=>{
-    let content="";
+    const k=S.scale/100;
+    let content="q "+k+" 0 0 "+k+" "+pf(PAGE.w*PT*(1-k)/2)+" "+pf(PAGE.h*PT*(1-k)/2)+" cm\n";
     cells.forEach((c,j)=>{const s=slot(j);content+=pdfCell(c,s.x,s.y)});
+    content+="Q\n";
     obj(4+2*i,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pf(PAGE.w*PT)+" "+pf(PAGE.h*PT)+"] /Resources << /Font << /F1 3 0 R >> >> /Contents "+(5+2*i)+" 0 R >>");
     obj(5+2*i,"<< /Length "+content.length+" >>\nstream\n"+content+"endstream");
   });
@@ -1514,7 +1526,7 @@ function withDpi(buf){
   return out;
 }
 function drawCell(ctx,c,ox,oy){
-  const k=PXMM, px=ox*k, py=oy*k;
+  const z=S.scale/100, k=PXMM*z, px=((ox-PAGE.w/2)*z+PAGE.w/2)*PXMM, py=((oy-PAGE.h/2)*z+PAGE.h/2)*PXMM;
   ctx.setTransform(k,0,0,k,px,py);
   if(S.cuts){ctx.strokeStyle="#8a8a8a";ctx.lineWidth=.18;ctx.stroke(new Path2D(LID_D))}
   ctx.strokeStyle="#111";ctx.lineWidth=BOX.line;
