@@ -18,7 +18,7 @@ The app speaks **English and German**. It follows your phone's language, and you
 - **All drinks:** more than 80 capsule flavors to choose from
 - **Favorites:** tap ☆ on a drink to keep it in your own list
 - **My recipes:** set glass, spirits and water, the barcode is generated automatically
-- **Print:** save an A4 PDF or print directly, with a test sheet to calibrate the barcode width and a step-by-step print guide
+- **Print:** save an A4 PDF or print directly, with a test sheet to calibrate the barcode bar thickness and a step-by-step print guide
 - **Scan a lid:** point the camera at a lid. The app tells you whether the barcode is readable and which drink it is
 - **Share:** send your own recipes to friends via WhatsApp, Signal or email
 - Light and dark design
