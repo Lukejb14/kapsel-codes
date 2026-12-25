@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    # Reine Text-Änderungen (z. B. README) bauen keine neue App-Version
-    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
+    # Text-Änderungen (z. B. README) und die Web-Version bauen keine neue App-Version
+    paths-ignore: ['**.md', 'docs/**', 'web/**', '.gitignore', '.github/**']
 
 permissions:
   contents: write

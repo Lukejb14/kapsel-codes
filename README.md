@@ -24,7 +24,14 @@ The app speaks **English and German**. It follows your phone's language, and you
 - Light and dark design
 - Update notice: when a new version is out, the app shows it when you open it. Tapping **Update now** downloads and installs it. Nothing is downloaded or installed without that tap.
 
-## Install
+## iPhone, iPad and computer
+
+No install needed: open **[mirkopp40.github.io/kapsel-codes](https://mirkopp40.github.io/kapsel-codes/)** in your browser. It's the same app as a web page and needs iOS 16.4 or newer.
+
+- **Like an app:** in Safari, tap Share, then **Add to Home Screen**. It then also opens without internet.
+- **Print on iPhone:** on the Print tab, tap **Print or save PDF**, then choose **Print**. Measure one lid afterwards. The round part must be 65 mm high; if it isn't, change **Adjust print size**.
+
+## Install on Android
 
 1. On your phone, open [**the latest release**](https://github.com/mirkopp40/kapsel-codes/releases/latest) and download `Cocktail-Pods.apk`.
 2. Open the file and allow your browser to install apps.
