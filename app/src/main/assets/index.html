@@ -244,6 +244,7 @@ svg.gl2{width:100%;height:100%;display:block;overflow:visible}
 /* Favoriten */
 .area{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px minmax(0,1fr)}
 .area button[data-f=fav]{font-size:18px;padding:0}
+.area.sets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:4px 0 8px}
 .fav{position:absolute;z-index:2;right:0;top:0;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 35%,transparent);font-size:19px;line-height:1;display:grid;place-items:center}
 .fav[aria-pressed=true]{color:#f2b134}
 .card .fav{right:auto;top:auto;left:0;bottom:0;width:34px;height:34px;font-size:16px}
@@ -437,16 +438,16 @@ body.lock{overflow:hidden}
       </ol>
       <button type="button" class="primary" id="introok" data-i18n="introOk">Verstanden</button>
     </div>
+    <div class="area sets" id="sets" role="group" aria-label="Mix-Set wählen" data-i18n-aria="setsAria"></div>
     <div class="mixbox" id="mineinfo">
-      <b data-i18n="mixTitle">Für das 20er Mix-Set gedacht</b>
-      <p data-i18n="mixText">Diese Drinks sind auf die Fläschchen aus dem 20er Mix-Set abgestimmt.</p>
-      <p data-i18n="mixDup">Im Pack sind 20 Fläschchen in 15 Sorten, 5 Sorten sind also doppelt. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 14 Drinks.</p>
-      <p class="help" data-i18n="mineInfo">2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.</p>
+      <b id="mixtitle"></b>
+      <p id="mixdup"></p>
+      <p class="help" id="mixuse"></p>
       <div class="mixlinks">
         <button type="button" class="quiet" id="mixbuy" data-i18n="mixBuy">Mix-Set bei Amazon ansehen →</button>
         <button type="button" class="quiet" id="mixown" data-i18n="mixOwn">Eigenes Rezept anlegen →</button>
       </div>
-      <p class="help" data-i18n="mixAlt">Nicht erhältlich oder andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.</p>
+      <p class="help" id="mixalt"></p>
     </div>
     <div class="mixbox" id="allinfo" hidden>
       <b data-i18n="allTitle">Alle Kapseln für deine Maschine</b>
@@ -808,11 +809,16 @@ de:{
   introTitle:"So geht's", intro1:"Drinks antippen, die du drucken willst. Sie bekommen einen Haken.",
   intro2:"Unten auf <b>Druck</b> wechseln und <b>Als PDF speichern</b> oder drucken.",
   intro3:"Deckel ausschneiden und auf die Kapsel kleben.", introOk:"Verstanden",
-  mineInfo:"2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.",
-  mixTitle:"Für das 20er Mix-Set gedacht", mixText:"Diese Drinks sind auf die Fläschchen aus dem 20er Mix-Set abgestimmt.",
-  mixDup:"Im Pack sind 20 Fläschchen in 15 Sorten, 5 Sorten sind also doppelt. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 14 Drinks.",
+  setsAria:"Mix-Set wählen",
+  set12:"12er-Set", set12Title:"Für das 12er Mix-Set (Thoughtfully Global)",
+  set12Dup:"Im Pack sind 12 Fläschchen mit je 70 ml, jede Sorte einmal. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 11 Drinks.",
+  set12Use:"1 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.", set12Note:"1 Fläschchen vorher ins Glas",
+  set12Alt:"Ausverkauft? Dann nimm das 20er-Set, darin sind alle diese Drinks auch. Andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.",
+  set20:"20er-Set", set20Title:"Für das 20er Mix-Set",
+  set20Dup:"Im Pack sind 20 Fläschchen in 15 Sorten, 5 Sorten sind also doppelt. Der Peach Bellini ist ein Champagner-Topper, darum findest du hier 14 Drinks.",
+  set20Use:"2 Fläschchen deiner Sorte ins Glas, dann die Maschine starten.", set20Note:"2 Fläschchen vorher ins Glas",
+  set20Alt:"Ausverkauft? Dann nimm das 12er-Set, darin sind 11 dieser 14 Drinks. Andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.",
   mixBuy:"Mix-Set bei Amazon ansehen →", mixOwn:"Eigenes Rezept anlegen →",
-  mixAlt:"Nicht erhältlich oder andere Fläschchen? Unter „Eigene“ legst du deine eigenen Rezepte an.",
   scanTitle:"Deckel scannen", infoAria:"Info und Einstellungen", scanLight:"Licht",
   scanHint:"Barcode waagerecht in den Rahmen halten, etwa 10 cm Abstand.",
   scanNoCam:"Kamera nicht verfügbar.", scanDenied:"Ohne Kamera-Erlaubnis geht das Scannen nicht.",
@@ -848,7 +854,7 @@ de:{
   paperLbl:"Papier", paperA4:"A4 (8 Deckel pro Seite)", paperLetter:"US Letter (6 Deckel pro Seite)", scaleLbl:"Druckgröße anpassen", scaleHelp:"Der runde Teil des gedruckten Deckels muss 65 mm hoch sein. Zu klein: höherer Wert. Zu groß: kleinerer Wert. 1 mm sind etwa 1,5 %.", pdf:"Als PDF speichern", pdfApp:"PDF speichern und öffnen", prt:"Direkt drucken",
   png:"Als Bilder zum Speichern ({paper})", pv:"Druckansicht öffnen",
   printHelp:"Immer 100 % bzw. „Tatsächliche Größe“ drucken, nie „An Seite anpassen“.", prevTitle:"Vorschau der Bögen",
-  waterOnly:"nur Wasser", lidAria:"Deckel {n}", mixNote:"2 Fläschchen vorher ins Glas",
+  waterOnly:"nur Wasser", lidAria:"Deckel {n}",
   kind1:"genau", kind0:"ähnlich", kind2:"Vorlage", myDrink:"Eigener Drink", mineSuffix:" (eigen)",
   details:"{n} Details", tickAdd:"{n} zum Druck hinzufügen", tickRm:"{n} zum Druck entfernen", older:"ältere Version",
   emptyT:"Nichts gefunden", emptyD:"Suche oder Filter ändern.",
@@ -887,11 +893,16 @@ en:{
   introTitle:"How it works", intro1:"Tap the drinks you want to print. They get a check mark.",
   intro2:"Switch to <b>Print</b> at the bottom, then save as PDF or print.",
   intro3:"Cut out the lids and stick them on the capsules.", introOk:"Got it",
-  mineInfo:"Pour the 2 mini bottles for your drink into the glass, then start the machine.",
-  mixTitle:"Made for the 20-pack Mix Set", mixText:"These drinks are matched to the mini bottles in the 20-pack Mix Set.",
-  mixDup:"The pack has 20 mini bottles in 15 flavors, so 5 flavors come twice. The Peach Bellini is a champagne topper, so you'll find 14 drinks here.",
+  setsAria:"Choose your Mix Set",
+  set12:"12-pack", set12Title:"For the 12-pack Mix Set (Thoughtfully Global)",
+  set12Dup:"The pack has 12 bottles of 70 ml (2.3 fl oz), one of each flavor. The Peach Bellini is a champagne topper, so you'll find 11 drinks here.",
+  set12Use:"Pour 1 bottle of your flavor into the glass, then start the machine.", set12Note:"Pour 1 mini bottle in first",
+  set12Alt:"Sold out? Get the 20-pack instead, it has all of these drinks too. Different bottles? Create your own recipes under “My recipes”.",
+  set20:"20-pack", set20Title:"For the 20-pack Mix Set",
+  set20Dup:"The pack has 20 mini bottles in 15 flavors, so 5 flavors come twice. The Peach Bellini is a champagne topper, so you'll find 14 drinks here.",
+  set20Use:"Pour the 2 mini bottles for your drink into the glass, then start the machine.", set20Note:"Pour 2 mini bottles in first",
+  set20Alt:"Sold out? Get the 12-pack instead, it has 11 of these 14 drinks. Different bottles? Create your own recipes under “My recipes”.",
   mixBuy:"See the Mix Set on Amazon →", mixOwn:"Create your own recipe →",
-  mixAlt:"Not available or different bottles? Create your own recipes under \u201cMy recipes\u201d.",
   scanTitle:"Scan a lid", infoAria:"Info and settings", scanLight:"Light",
   scanHint:"Hold the barcode level inside the frame, about 10 cm away.",
   scanNoCam:"Camera not available.", scanDenied:"Scanning needs camera permission.",
@@ -927,7 +938,7 @@ en:{
   paperLbl:"Paper", paperA4:"A4 (8 lids per page)", paperLetter:"US Letter (6 lids per page)", scaleLbl:"Adjust print size", scaleHelp:"The round part of the printed lid must be 65 mm high. Too small: higher value. Too big: lower value. 1 mm is about 1.5%.", pdf:"Save as PDF", pdfApp:"Save and open PDF", prt:"Print now",
   png:"Save as images ({paper})", pv:"Open print view",
   printHelp:"Always print at 100% or “Actual size”, never “Fit to page”.", prevTitle:"Sheet preview",
-  waterOnly:"water only", lidAria:"Lid {n}", mixNote:"Pour 2 mini bottles in first",
+  waterOnly:"water only", lidAria:"Lid {n}",
   kind1:"exact", kind0:"similar", kind2:"template", myDrink:"My drink", mineSuffix:" (custom)",
   details:"{n} details", tickAdd:"Add {n} to print", tickRm:"Remove {n} from print", older:"older version",
   emptyT:"Nothing found", emptyD:"Try a different search or filter.",
@@ -1085,14 +1096,22 @@ const COSMO="d364962861";
 /* Mixer-Set: Sorte, Vorbild-Drink, Treffer (1 genau, 0 ähnlich, 2 eigene Vorlage nach Vorbild) */
 const MIXMAP=[["Mai Tai","Mai Tai",1],["Margarita","Margarita",1],["Tropical Painkiller","Painkiller",1],["Appletini","The Grinch Appletini",1],["Sydney Sunrise","Tequila Sunrise",0],["Piña Colada","Painkiller",0],["Blue Hawaiian","Rum Swizzle",0],["Mojito","Lime Daiquiri",0],["Caipirinha","Lime Daiquiri",0],["Ruby Red Sangria","White Sangria",0],["No. 1 Cup Raspberry","Raspberry Ginger Gimlet",0],["Peru Sour","Whiskey Sour",0],["Moscow Mule","19th Hole",2],["Singapore Sling","Love Potion",2]];
 const MIXCOL=["#e8913a","#a8d63c","#f2b134","#7fcf4a","#ff8a4c","#f3dfa0","#2bb5e8","#5fcf86","#c3de48","#b3263e","#e03a6e","#ead36a","#d9a05b","#ff7a9a"];
-const MX=MIXMAP.map(([n,b,kd],i)=>{const d=DR.find(x=>x.name===b);return {key:"m"+i,name:n,code:kd===2?d.code%4194304:d.code,glass:d.glass,note:t("mixNote"),custom:false,sp:d.sp,mix:true,base:b,kind:kd,color:MIXCOL[i]}});
+/* Mix-Sets: „pre“ beginnt den Schlüssel der Drinks (m = 20er, bleibt wegen gespeicherter Auswahl), „names“ sind die Sorten im Pack.
+   Neues Set: Zeile hier ergänzen, dazu die Texte set<ID>… oben und den Amazon-Link in MainActivity.openUrl freigeben. */
+const SETS=[
+  {id:"12",pre:"n",names:["Mai Tai","Margarita","Tropical Painkiller","Appletini","Sydney Sunrise","Piña Colada","Blue Hawaiian","Mojito","Caipirinha","Moscow Mule","Singapore Sling"],
+    url:{de:"https://www.amazon.de/dp/B07QZTD3V6",us:"https://www.amazon.com/dp/B07QZTD3V6",ca:"https://www.amazon.ca/dp/B07QZTD3V6"}},
+  {id:"20",pre:"m",names:MIXMAP.map(m=>m[0]),url:{de:"https://www.amazon.de/dp/B07Z474WGS"}}
+];
+const mixOf=s=>MIXMAP.flatMap(([n,b,kd],i)=>{if(!s.names.includes(n)) return []; const d=DR.find(x=>x.name===b); return [{key:s.pre+i,name:n,code:kd===2?d.code%4194304:d.code,glass:d.glass,note:t("set"+s.id+"Note"),custom:false,sp:d.sp,mix:true,set:s.id,base:b,kind:kd,color:MIXCOL[i]}]});
+const MX=SETS.flatMap(mixOf);
 const kindTxt=k=>t("kind"+(k===1?1:k===0?0:2));
 let RECIPES=[];
 const mkCustom=r=>({key:"c"+r.id,name:r.name||t("myDrink"),code:encode(r),glass:GLASS[r.glass],note:r.note||"",custom:true,sp:spText(r),r});
 const allItems=()=>[...MX,...DR,...RECIPES.map(mkCustom)];
 const byKey=k=>allItems().find(i=>i.key===k);
 const KEY="bartesian-state-v4", RKEY="bartesian-rezepte-v1";
-const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,scale:SCALE0,paper:null,dl:null,sheet:null,edit:false};
+const S={tab:"drinks",f:"mine",sp:"",q:"",sel:new Set(),copies:1,cuts:true,scale:SCALE0,paper:null,set:SETS[0].id,dl:null,sheet:null,edit:false};
 function cleanRecipe(r){
   if(!r||typeof r!=="object") return null;
   const sp={}; SPK.forEach(k=>{const s=(r.sp&&r.sp[k])||{};sp[k]={on:!!s.on,amt:Math.min(7,Math.max(0,Math.round(+s.amt)||0))}});
@@ -1110,13 +1129,15 @@ try{
   if(r){
     const keys=new Set(allItems().map(i=>i.key));
     S.sel=new Set((r.sel||[]).filter(k=>keys.has(k)));
+    /* Wer schon Drinks aus dem 20er-Set gewählt hatte, landet weiter dort */
+    if(SETS.some(s=>s.id===r.set)) S.set=r.set; else if([...S.sel].some(k=>/^m\d/.test(k))) S.set="20";
     if(typeof r.copies==="number") S.copies=Math.min(20,Math.max(1,r.copies));
     if(typeof r.cuts==="boolean") S.cuts=r.cuts;
     if(SCALES.includes(r.scale)) S.scale=r.scale;
     if(typeof r.paper==="string"&&Object.hasOwn(PAPERS,r.paper)) S.paper=r.paper;
   }
 }catch(e){}
-const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,scale:S.scale,paper:S.paper,sel:[...S.sel]}));
+const save=()=>lsSet(KEY,JSON.stringify({copies:S.copies,cuts:S.cuts,scale:S.scale,paper:S.paper,set:S.set,sel:[...S.sel]}));
 /* Ohne eigene Wahl: Letter für USA, Kanada und Mexiko. Viele nutzen „en-US“ auch anderswo, darum zählt die Zeitzone mit. */
 function autoPaper(){
   let tz=""; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
@@ -1193,13 +1214,16 @@ function cardHtml(i){
   const on=S.sel.has(i.key), c=i.custom?"--accent":colOf(i.sp.split(" ")[0]==="Gin"||i.sp.includes("+")?i.sp:i.sp.split(" ")[0]);
   return '<article class="card'+(on?' on':'')+'" data-k="'+i.key+'" style="--c:var('+c+')">'+
     '<button type="button" class="tile" data-tick aria-pressed="'+on+'" aria-label="'+esc(t(on?"tickRm":"tickAdd",{n:i.name}))+'">'+glassArt(i.glass)+'<span class="ck"></span></button>'+favBtn(i)+
-    '<button type="button" class="open" data-open><b>'+esc(i.name)+'</b><small><i class="dot" style="--c:var('+c+')"></i><span>'+i.glass+' · '+esc(i.sp)+(i.old?' · '+t("older"):'')+(i.mix?' · '+kindTxt(i.kind):'')+'</span></small></button></article>';
+    '<button type="button" class="open" data-open><b>'+esc(i.name)+'</b><small><i class="dot" style="--c:var('+c+')"></i><span>'+i.glass+' · '+esc(i.sp)+(i.old?' · '+t("older"):'')+(i.mix?' · '+t("set"+i.set):'')+'</span></small></button></article>';
 }
-const pool=()=>S.f==="mine"?MX:S.f==="sel"?[...MX,...DR]:S.f==="fav"?[...MX,...DR,...RECIPES.map(mkCustom)]:DR;
+const pool=()=>S.f==="mine"?MX.filter(i=>i.set===S.set):S.f==="sel"?[...MX,...DR]:S.f==="fav"?[...MX,...DR,...RECIPES.map(mkCustom)]:DR;
 function renderGrid(){
   renderChips();
   const P=pool(), list=P.filter(matches);
-  const mi=$("#mineinfo"); mi.hidden=S.f!=="mine"; $("#allinfo").hidden=S.f!=="all";
+  $("#mineinfo").hidden=$("#sets").hidden=S.f!=="mine";
+  $("#sets").innerHTML=SETS.map(s=>'<button type="button" data-set="'+s.id+'" aria-pressed="'+(S.set===s.id)+'">'+t("set"+s.id)+'</button>').join("");
+  for(const k of ["Title","Dup","Use","Alt"]) $("#mix"+k.toLowerCase()).textContent=t("set"+S.set+k);
+  $("#allinfo").hidden=S.f!=="all";
   $("#grid").className=S.f==="mine"?"mgrid":"grid";
   $("#grid").innerHTML=list.length?list.map(S.f==="mine"?mcardHtml:cardHtml).join(""):(S.f==="fav"&&!FAV.size?'<div class="empty"><b>'+t("favEmptyT")+'</b>'+t("favEmptyD")+'</div>':'<div class="empty"><b>'+t("emptyT")+'</b>'+t("emptyD")+'</div>');
   $("#oldnote").hidden=S.f!=="all";
@@ -1228,6 +1252,7 @@ function gridClicks(e){
 }
 $("#grid").addEventListener("click",gridClicks);
 $("#ogrid").addEventListener("click",gridClicks);
+$("#sets").addEventListener("click",e=>{const b=e.target.closest("[data-set]"); if(!b) return; S.set=b.dataset.set; save(); renderGrid()});
 $("#area").addEventListener("click",e=>{const b=e.target.closest("[data-f]"); if(!b) return; S.f=b.dataset.f; renderGrid()});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-s]"); if(!b) return; S.sp=b.dataset.s; renderGrid(); setFilterOpen(false)});
 function setFilterOpen(o){$("#chips").classList.toggle("open",o);$("#fbtn").setAttribute("aria-expanded",String(o))}
@@ -1247,7 +1272,7 @@ function fillSheet(){
   $("#shlid").innerHTML=lidSvg(it,UNIT0,true);
   $("#shname").textContent=it.name;
   const sa=$("#shart"); sa.style.setProperty("--c",it.color||("var("+colOf(it.sp.split(" ")[0])+")")); sa.innerHTML=glassArt(it.glass);
-  $("#shsub").textContent=it.glass+" · "+(it.custom?t("ownRecipe"):it.sp)+(it.old?" · "+t("olderId"):"")+(it.mix?" · "+t("model",{b:it.base,k:kindTxt(it.kind)}):"");
+  $("#shsub").textContent=it.glass+" · "+(it.custom?t("ownRecipe"):it.sp)+(it.old?" · "+t("olderId"):"")+(it.mix?" · "+t("set"+it.set)+" · "+t("model",{b:it.base,k:kindTxt(it.kind)}):"");
   const k=decode(it.code); let h="";
   k.spirits.forEach(s=>{h+=meterRow(s.name,s.amt+1,8,SPCOL[s.name],t("level",{n:s.amt}))});
   h+=meterRow(t("water"),k.water+1,32,"--sp-gin",t("level",{n:k.water}));
@@ -1748,7 +1773,7 @@ function showScan(code){
   $(".scanframe").classList.add("hit"); setTimeout(()=>$(".scanframe").classList.remove("hit"),500);
   if(scanShown===code&&!$("#scanres").hidden) return;
   scanShown=code; $("#scanhint").hidden=true;
-  const hits=allItems().filter(i=>i.code===code), it=hits[0], k=decode(code);
+  const hits=allItems().filter(i=>i.code===code), it=hits.find(i=>i.set===S.set)||hits[0], k=decode(code);
   const sp=k.spirits.length?k.spirits.map(s=>s.name).join(" + "):t("scanNoSp");
   let h='<span class="ok">'+t("scanOk")+'</span>';
   h+='<b style="font-size:19px">'+esc(it?[...new Set(hits.map(i=>i.name))].join(" / "):t("scanUnknown"))+'</b>';
@@ -1775,8 +1800,11 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!$("#sca
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&SC.stream) closeScan()});
 
 /* Mix-Set-Hinweis: Link zu Amazon und direkt zum eigenen Rezept */
-const MIXSET_URL="https://www.amazon.de/dp/B07Z474WGS";
-$("#mixbuy").onclick=()=>{if(window.Android&&Android.openUrl) Android.openUrl(MIXSET_URL); else window.open(MIXSET_URL,"_blank","noopener")};
+function mixUrl(){
+  const u=SETS.find(s=>s.id===S.set).url;
+  return (autoPaper()==="letter"&&(/-CA\b/i.test(navigator.language)?u.ca:u.us))||u.de;
+}
+$("#mixbuy").onclick=()=>{const u=mixUrl(); if(window.Android&&Android.openUrl) Android.openUrl(u); else window.open(u,"_blank","noopener")};
 $("#mixown").onclick=()=>{show("own"); $("#new").click()};
 $("#introok").onclick=()=>{$("#intro").hidden=true;lsSet("poddeckel-intro","1")};
 if(APP) checkUpdate();

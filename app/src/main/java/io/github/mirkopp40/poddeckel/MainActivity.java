@@ -385,9 +385,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openUrl(String url) {
-            // Nur GitHub (Updates) und der Amazon-Link zum Mix-Set dürfen geöffnet werden
+            // Nur GitHub (Updates) und die Amazon-Links zu den Mix-Sets dürfen geöffnet werden
             if (url == null || !(url.startsWith("https://github.com/")
-                    || url.equals("https://www.amazon.de/dp/B07Z474WGS"))) return;
+                    || url.matches("https://www\\.amazon\\.(de|com|ca)/dp/(B07Z474WGS|B07QZTD3V6)"))) return;
             try {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

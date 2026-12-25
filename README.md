@@ -14,7 +14,7 @@ The app speaks **English and German**. It follows your phone's language, and you
 
 ## Features
 
-- **Mix Set:** the drinks made for the 20-pack mix set ([on Amazon.de](https://www.amazon.de/dp/B07Z474WGS)), filterable by spirit
+- **Mix Sets:** drinks made for the 12-pack ([Amazon.de](https://www.amazon.de/dp/B07QZTD3V6), [Amazon.com](https://www.amazon.com/dp/B07QZTD3V6)) and the 20-pack ([Amazon.de](https://www.amazon.de/dp/B07Z474WGS)) of cocktail mixers. If one is sold out, get the other: 11 drinks are in both
 - **All drinks:** more than 80 capsule flavors to choose from
 - **Favorites:** tap ☆ on a drink to keep it in your own list
 - **My recipes:** set glass, spirits and water, the barcode is generated automatically
